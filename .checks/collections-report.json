@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Tres carteles escalonados con órbitas, poemas y alturas distintas",
+    "Scroll horizontal del carrusel actualiza la barra de progreso",
+    "Puntos de navegación sincronizan cartel activo y folio",
+    "Barra global Olfactory Journey con marcador y capítulo activo",
+    "Accesibilidad AA, responsive 320–1920 px y carrusel táctil en móvil"
+  ],
+  "errors": [],
+  "axe": [],
+  "badResponses": []
+}

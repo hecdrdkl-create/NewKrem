@@ -38,4 +38,3 @@ Todos los emplazamientos están centralizados en `AD_PLACEMENTS` dentro de `src/
 - `src/maison/CampaignMedia.tsx`: sistema `<picture>`/`srcset` con parallax y bloques de publicidad arriba, a los costados, intermedio y abajo.
 - `src/maison/Boutique.tsx`: bolsa persistente, favoritos y boleto de selección copiable (solo 50 ml y 100 ml).
 - `src/data/catalog.ts`, `src/data/editorial.ts`, `src/data/noteMedia.ts`, `src/data/campaigns.ts`: catálogo de 24 perfumes, expedientes, fotos de notas y campañas.
-"# NewKrem" 

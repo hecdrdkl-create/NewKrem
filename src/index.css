@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "./styles.css";
+@import "./editorial.css";
+@import "./collections.css";
+@import "./scrollbar.css";
+@import "./motion.css";
+@import "./cabinet.css";

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+.env
+.env.*
+!.env.example
+
+.checks/*.png
+.checks/baseline/
+screenshots/
+
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

@@ -1,0 +1,304 @@
+/* ==========================================================================
+   KREM · ESSENTÍA — SISTEMA DE MOVIMIENTO CINEMATOGRÁFICO
+   Cursor de atelier, tipografía cinética, imán, bandas de scroll y cortinilla.
+   ========================================================================== */
+
+/* 1. CURSOR DE ATELIER (solo puntero fino) */
+.atelier-cursor-dot,
+.atelier-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  pointer-events: none;
+  will-change: transform;
+}
+.atelier-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  transition: opacity 0.3s var(--ease), background 0.3s;
+}
+.atelier-cursor-dot.is-link,
+.atelier-cursor-dot.is-drag {
+  opacity: 0;
+}
+.atelier-cursor-ring {
+  margin: -17px 0 0 -17px;
+}
+.cursor-ring-face {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--gold) 72%, transparent);
+  border-radius: 50%;
+  transition:
+    width 0.35s var(--ease),
+    height 0.35s var(--ease),
+    margin 0.35s var(--ease),
+    border-color 0.35s,
+    background 0.35s;
+}
+.cursor-ring-face i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.85;
+}
+.atelier-cursor-ring.is-link .cursor-ring-face {
+  width: 52px;
+  height: 52px;
+  margin: -9px 0 0 -9px;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border-color: var(--gold);
+}
+.atelier-cursor-ring.is-view .cursor-ring-face {
+  width: 78px;
+  height: 78px;
+  margin: -22px 0 0 -22px;
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+}
+.atelier-cursor-ring.is-drag .cursor-ring-face {
+  width: 62px;
+  height: 62px;
+  margin: -14px 0 0 -14px;
+  border-style: dashed;
+}
+body.atelier-cursor-active,
+body.atelier-cursor-active * {
+  cursor: none !important;
+}
+
+/* Cuando hay un diálogo nativo abierto, el navegador lo pinta en la capa
+   superior por encima del cursor personalizado (z-index 999): por eso el
+   puntero desaparecía. Restauramos el cursor nativo dentro del diálogo. */
+body.ke-dialog-open.atelier-cursor-active,
+body.ke-dialog-open.atelier-cursor-active * {
+  cursor: auto !important;
+}
+body.ke-dialog-open .atelier-cursor-dot,
+body.ke-dialog-open .atelier-cursor-ring {
+  opacity: 0 !important;
+}
+body.ke-dialog-open button,
+body.ke-dialog-open a,
+body.ke-dialog-open select,
+body.ke-dialog-open input,
+body.ke-dialog-open textarea,
+body.ke-dialog-open summary,
+body.ke-dialog-open [role="button"],
+body.ke-dialog-open [role="tab"],
+body.ke-dialog-open [role="slider"] {
+  cursor: pointer !important;
+}
+
+/* 2. TIPORGRAFÍA CINÉTICA */
+.kinetic-heading {
+  display: block;
+}
+.kinetic-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.kinetic-words {
+  display: block;
+}
+.kinetic-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+.kinetic-word {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0) rotate(3deg);
+  opacity: 0;
+  transition:
+    transform 0.95s var(--ease) var(--kinetic-delay, 0ms),
+    opacity 0.85s var(--ease) var(--kinetic-delay, 0ms);
+  will-change: transform, opacity;
+}
+.kinetic-heading.is-revealed .kinetic-word {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  opacity: 1;
+}
+
+/* 3. IMÁN DE BOTONES */
+.magnetic-wrap {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.55s var(--ease);
+  will-change: transform;
+}
+
+/* 4. BANDAS CINÉTICAS DE SCROLL */
+.kinetic-band {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(14px, 1.9vw, 26px) 0;
+  border-block: 1px solid var(--line);
+}
+.kinetic-band.tone-ink {
+  background: var(--paper);
+  color: var(--ink);
+}
+.kinetic-band.tone-gold {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.kinetic-band.tone-paper {
+  background: var(--paper-deep);
+  color: var(--muted);
+}
+.kinetic-band-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: 0;
+  will-change: transform;
+}
+.kinetic-band-item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(22px, 3vw, 46px);
+  padding-right: clamp(22px, 3vw, 46px);
+  white-space: nowrap;
+  font-family: var(--serif);
+  letter-spacing: -0.035em;
+}
+.kinetic-band.size-lg .kinetic-band-item {
+  font-size: clamp(38px, 5.6vw, 92px);
+  line-height: 1;
+}
+.kinetic-band.size-md .kinetic-band-item {
+  font-size: clamp(22px, 2.6vw, 40px);
+  line-height: 1.15;
+}
+.kinetic-band.tone-gold .kinetic-band-item {
+  font-style: italic;
+}
+.kinetic-band-gem {
+  width: clamp(10px, 1vw, 16px);
+  height: clamp(10px, 1vw, 16px);
+  background: var(--gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+.kinetic-band.tone-gold .kinetic-band-gem {
+  background: var(--gold-light);
+}
+
+/* 5. CORTINILLA DE ESCENA */
+.scene-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  display: flex;
+}
+.scene-veil-panel {
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    var(--gold-dark) 0%,
+    var(--gold) 42%,
+    var(--gold-light) 68%,
+    var(--paper) 100%
+  );
+  transform-origin: top;
+  animation: veilSweep 0.72s var(--ease) both;
+}
+.scene-veil-panel:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.scene-veil-gem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: var(--paper);
+  transform: rotate(45deg);
+  animation: veilGem 0.72s var(--ease) both;
+}
+@keyframes veilSweep {
+  0% { transform: scaleY(0); transform-origin: top; }
+  44% { transform: scaleY(1); transform-origin: top; }
+  56% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes veilGem {
+  0% { opacity: 0; transform: rotate(45deg) scale(0.2); }
+  50% { opacity: 1; transform: rotate(225deg) scale(1); }
+  100% { opacity: 0; transform: rotate(405deg) scale(0.2); }
+}
+
+/* 6. SELLADOR DE LUZ DORADA */
+.gold-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.gold-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 26%,
+    color-mix(in srgb, var(--gold-light) 42%, transparent) 48%,
+    transparent 70%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 1.1s var(--ease);
+  pointer-events: none;
+}
+.gold-sheen:hover::after,
+.gold-sheen:focus-within::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+/* 7. CONTADOR ENROLLADO */
+.rolling-number {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+/* 8. SELLO DE PAPEL Y GRANO GLOBAL (refuerzo atmosférico) */
+::selection {
+  background: var(--gold);
+  color: var(--paper);
+}
+
+/* 9. RESPETOS DE MOVIMIENTO REDUCIDO */
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-word {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .magnetic-wrap {
+    transform: none !important;
+  }
+  .kinetic-band-track {
+    transform: none !important;
+  }
+  .scene-veil,
+  .scene-veil-panel,
+  .scene-veil-gem {
+    display: none !important;
+    animation: none !important;
+  }
+  .gold-sheen::after {
+    display: none !important;
+  }
+  .atelier-cursor-dot,
+  .atelier-cursor-ring {
+    display: none !important;
+  }
+}
