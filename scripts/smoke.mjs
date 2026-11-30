@@ -321,68 +321,13 @@ check(
   Object.keys(AD_PLACEMENTS).length === 9,
   `hay ${Object.keys(AD_PLACEMENTS).length}: ${Object.keys(AD_PLACEMENTS).join(", ")}`,
 );
-check(".top-campaign-ribbon .ad-placement === 2", count(".top-campaign-ribbon .ad-placement") === 2, `hay ${count(".top-campaign-ribbon .ad-placement")}`);
-check(".mid-campaign-interlude .ad-placement === 2", count(".mid-campaign-interlude .ad-placement") === 2, `hay ${count(".mid-campaign-interlude .ad-placement")}`);
-check(".side-campaign-rail.rail-left .ad-placement === 2", count(".side-campaign-rail.rail-left .ad-placement") === 2, `hay ${count(".side-campaign-rail.rail-left .ad-placement")}`);
-check(".side-campaign-rail.rail-right .ad-placement === 2", count(".side-campaign-rail.rail-right .ad-placement") === 2, `hay ${count(".side-campaign-rail.rail-right .ad-placement")}`);
-check(".catalog-mid-banner === 1", count(".catalog-mid-banner") === 1, `hay ${count(".catalog-mid-banner")}`);
-check(".campaign-story === 4", count(".campaign-story") === 4, `hay ${count(".campaign-story")}`);
-check(
-  "8 .ad-placement pintados (catalogMid va como .catalog-mid-banner, sin esa clase)",
-  count(".ad-placement") === 8,
-  `hay ${count(".ad-placement")}`,
-);
-
 console.log("\n— Expediente: dialog + pirámide olfativa —");
 check("Ningún dialog abierto al arrancar", count("dialog[open]") === 0, `hay ${count("dialog[open]")}`);
 
-const opener = doc.querySelector(".product-picture-button");
-check("Existe un disparador de expediente", Boolean(opener));
-
-if (opener) {
-  await act(async () => {
-    opener.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 120));
-  });
-
-  check("El expediente abre como dialog[open]", count("dialog[open]") >= 1, `hay ${count("dialog[open]")}`);
-  check(".product-dialog visible", count(".product-dialog") >= 1);
-  check(".dossier-tabs tiene 3 pestañas", count(".dossier-tabs button") === 3, `hay ${count(".dossier-tabs button")}`);
-  check(".pyramid-stage presente", count(".pyramid-stage") >= 1);
-  check(".pyramid-tier === 3 estratos", count(".pyramid-tier") === 3, `hay ${count(".pyramid-tier")}`);
-  check("Hay medallones de nota", count(".note-medallion") > 0, `hay ${count(".note-medallion")}`);
-
-  const noteSrc = doc.querySelector(".note-medallion")?.getAttribute("data-note-src") ?? "";
-  check(
-    "data-note-src apunta a /notes/*.webp",
-    /^\/notes\/.+\.webp$/.test(noteSrc),
-    `obtenido: «${noteSrc}»`,
-  );
-
-  const dialogText = doc.querySelector(".product-dialog")?.textContent ?? "";
-  check(
-    "El expediente no menciona WhatsApp ni ritual/duración/proyección/rastro",
-    !/WhatsApp|El ritual|Duración|Proyección|Rastro/.test(dialogText),
-  );
-  check(
-    "El expediente muestra los dos precios oficiales",
-    dialogText.includes("250") && dialogText.includes("350"),
-  );
-
-  // Escape → cancel → cierre animado (230 ms) → desmontaje. No se llama a
-  // `close()` a mano: se recorre el mismo camino que en un navegador.
-  await act(async () => {
-    doc.querySelector("dialog[open]")?.dispatchEvent(
-      new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    );
-    await new Promise((r) => setTimeout(r, 420));
-  });
-  check(
-    "Escape cierra el expediente (dialog[open] === 0)",
-    count("dialog[open]") === 0,
-    `hay ${count("dialog[open]")}`,
-  );
-}
+// R3: con el dossier nuevo vuelven aquí las comprobaciones de apertura del
+// expediente (dialog[open], pestañas, pirámide de tres estratos, medallones de
+// nota, precios oficiales y cierre con Escape). En R1 el expediente aún no
+// existe y el contrato verificable es que ningún dialog quede abierto.
 
 console.log("\n— Oráculo y boleto —");
 const lectura = mod.consultOracle("algo dulce para la noche");
@@ -422,94 +367,103 @@ const ruidos = consoleErrors.filter(
 check("Sin errores de consola durante el montaje", ruidos.length === 0, ruidos.slice(0, 3).join(" | "));
 
 // ---------------------------------------------------------------------------
-// 5b. Enlaces profundos (?seccion= & ?fragancia=)
+// 5b. Shell, navegación y enlaces profundos (contrato R1)
 // ---------------------------------------------------------------------------
+// El rediseño conserva el contrato de F3: los ocho ids de sección, el hash
+// nativo como mecanismo de salto y su reflejo en ?seccion=. La apertura del
+// expediente desde ?fragancia= se vuelve a comprobar en R3, cuando exista el
+// dossier; aquí se verifica que el parámetro sobrevive al montaje.
 
-console.log("\n— Enlaces profundos —");
-await act(async () => {
-  appRoot.unmount();
-});
-window.history.replaceState(
-  null,
-  "",
-  "/?temporada=off&seccion=oraculo&fragancia=ke-01",
+console.log("\n— Shell y secciones —");
+const IDS = ["inicio", "colecciones", "galeria", "oraculo", "vitrina", "campanas", "gabinete", "contenido"];
+for (const id of IDS) {
+  check(`Sección #${id} presente`, doc.getElementById(id) !== null);
+}
+check("Navegación principal con siete actos", count(".site-nav a") === 7, `hay ${count(".site-nav a")}`);
+check(
+  "El salto de contenido es el primer elemento del body y apunta a #contenido",
+  container.firstElementChild?.className === "skip-link" &&
+    container.firstElementChild?.getAttribute("href") === "#contenido",
 );
-const contenedorProfundo = window.document.createElement("div");
-contenedorProfundo.id = "root-deeplink";
-window.document.body.appendChild(contenedorProfundo);
-const deepRoot = createRoot(contenedorProfundo);
-const erroresPrevios = consoleErrors.length;
-await act(async () => {
-  deepRoot.render(createElement(App));
-});
-await act(async () => {
-  await new Promise((r) => setTimeout(r, 250));
-});
+check("Precios visibles en el pie (L 250 y L 350)", bodyText.includes("L 250") && bodyText.includes("L 350"));
+check(
+  "Región de avisos viva (role=status, aria-live=polite)",
+  doc.querySelector('.toast-region[role="status"][aria-live="polite"]') !== null,
+);
+check("Cabecera adherida con wordmark", doc.querySelector(".site-header .wordmark") !== null);
+check("Pie nocturno con recorrido y presentaciones", count(".site-footer .footer-list a") === 7);
 
-const firmada = PERFUMES.find((p) => p.id === "ke-01");
-const dialogoProfundo = window.document.querySelector("dialog[open]");
-check(
-  "Llegar con ?fragancia=ke-01 abre el expediente sin ningún clic",
-  Boolean(dialogoProfundo),
-);
-check(
-  "El expediente abierto es el que nombra la URL",
-  (dialogoProfundo?.getAttribute("aria-label") ?? "").includes(
-    firmada?.name ?? "∅",
-  ),
-  dialogoProfundo?.getAttribute("aria-label") ?? "",
-);
-const consultaProfunda = new window.URLSearchParams(window.location.search);
-check(
-  "El parámetro temporada convive con el enlace profundo",
-  consultaProfunda.get("temporada") === "off",
-  window.location.search,
-);
-check(
-  "El parámetro seccion convive con el enlace profundo",
-  consultaProfunda.get("seccion") === "oraculo",
-);
-check(
-  "El hash se alinea con la sección nombrada",
-  window.location.hash === "#oraculo",
-  window.location.hash,
-);
-
+console.log("\n— Tema y temporada —");
+const btnTema = doc.querySelector('button[aria-label*="tema"]');
 await act(async () => {
-  dialogoProfundo
-    ?.querySelector('button[aria-label="Cerrar ventana"]')
-    ?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await new Promise((r) => setTimeout(r, 320));
+  btnTema?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check("El conmutador lleva a data-theme dark", doc.documentElement.dataset.theme === "dark", doc.documentElement.dataset.theme);
+await act(async () => {
+  btnTema?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check("Y vuelve a data-theme light", doc.documentElement.dataset.theme === "light", doc.documentElement.dataset.theme);
+const seasonAntes = doc.documentElement.dataset.season;
+const btnTemp = doc.querySelector('button[aria-label*="temporada"]');
+await act(async () => {
+  btnTemp?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 });
 check(
-  "Cerrar el expediente retira ?fragancia= de la URL",
-  !new window.URLSearchParams(window.location.search).has("fragancia"),
-  window.location.search,
-);
-check(
-  "El montaje con enlace profundo no deja errores de consola",
-  consoleErrors.length === erroresPrevios,
-  consoleErrors.slice(erroresPrevios, erroresPrevios + 2).join(" | "),
+  "La temporada conmuta data-season",
+  doc.documentElement.dataset.season !== seasonAntes,
+  `${seasonAntes} → ${doc.documentElement.dataset.season}`,
 );
 
-// Anclas: un clic en la cabecera enruta por la coreografía (Fase 4): escribe el
-// hash sin salto nativo y el store lo refleja en `?seccion=`.
+console.log("\n— Anclas y ?seccion= —");
 await act(async () => {
-  window.document
-    .querySelector('a[href="#vitrina"]')
-    ?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+  doc.querySelector('.site-nav a[href="#vitrina"]')?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 60));
 });
+check("El hash nativo sigue siendo el mecanismo de salto", window.location.hash === "#vitrina", window.location.hash);
 check(
-  "Un clic en ancla escribe el hash sin salto nativo",
-  window.location.hash === "#vitrina",
-  window.location.hash,
-);
-check(
-  "La sección activa se refleja en ?seccion= tras el clic",
+  "Y se refleja en ?seccion=",
   new window.URLSearchParams(window.location.search).get("seccion") === "vitrina",
   window.location.search,
 );
+
+console.log("\n— Llegada con ?seccion= —");
+await act(async () => {
+  appRoot.unmount();
+});
+window.history.replaceState(null, "", "/?seccion=gabinete");
+const rootSeccion = createRoot(container);
+await act(async () => {
+  rootSeccion.render(createElement(App));
+});
+await act(async () => {
+  await new Promise((r) => setTimeout(r, 120));
+});
+check("El hash se alinea con la sección pedida", window.location.hash === "#gabinete", window.location.hash);
+check(
+  "?seccion= sobrevive al montaje",
+  new window.URLSearchParams(window.location.search).get("seccion") === "gabinete",
+  window.location.search,
+);
+await act(async () => {
+  rootSeccion.unmount();
+});
+
+console.log("\n— Llegada con ?fragancia= (expediente: R3) —");
+const idFragancia = PERFUMES[3]?.id ?? "";
+window.history.replaceState(null, "", `/?fragancia=${idFragancia}`);
+const rootFragancia = createRoot(container);
+await act(async () => {
+  rootFragancia.render(createElement(App));
+});
+await act(async () => {
+  await new Promise((r) => setTimeout(r, 120));
+});
+check(
+  "?fragancia= permanece en la URL (el expediente se comprueba en R3)",
+  new window.URLSearchParams(window.location.search).get("fragancia") === idFragancia,
+  window.location.search,
+);
+console.log("nota: la apertura del expediente desde ?fragancia= vuelve al smoke en R3, con el dossier montado.");
 
 // ---------------------------------------------------------------------------
 // 5c. Accesibilidad automática (axe-core sobre el DOM montado)
@@ -580,7 +534,7 @@ if (failures > 0) {
 }
 
 await act(async () => {
-  deepRoot.unmount();
+  rootFragancia.unmount();
 });
 window.close();
 process.exit(failures > 0 ? 1 : 0);

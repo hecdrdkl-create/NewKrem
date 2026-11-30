@@ -1,270 +1,123 @@
-import { useEffect, useState } from "react";
-import { Bag } from "./maison/Boutique";
-import { Product } from "./maison/ProductDossier";
-import { Oracle, Program, Search } from "./maison/Discovery";
-import {
-  Catalog,
-  Collections,
-  FilmGallery,
-  OracleInvitation,
-} from "./maison/Repertoire";
-import {
-  CampaignStories,
-  MidCampaignInterlude,
-  TopCampaignRibbon,
-} from "./maison/CampaignMedia";
-import { Header, Hero, changeLight } from "./maison/Stage";
-import { AnimatedScrollbar } from "./maison/AnimatedScrollbar";
-import { Cabinet } from "./maison/Cabinet";
-import {
-  CursorAtelier,
-  KineticBand,
-  KineticHeading,
-  Magnetic,
-  SceneVeil,
-} from "./maison/Motion";
-import { Eyebrow, Wordmark, goTo } from "./components/ui/primitives";
-import { Icon } from "./components/ui/icons";
-import { Modal, useReveals } from "./maison/UI";
-import { useChoreography } from "./maison/Choreography";
-import { useMaison, type Maison } from "./maison/store";
+import { MaisonFooter } from "./components/shell/MaisonFooter";
+import { MaisonHeader } from "./components/shell/MaisonHeader";
+import { Act, ActHeading } from "./components/ui/primitives";
+import { useMaison } from "./maison/store";
 
-function Prelude() {
-  const [visible, setVisible] = useState(() => {
-    try {
-      return (
-        !sessionStorage.getItem("ke_prelu_v2") &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    if (!visible) return;
-    const t = window.setTimeout(() => {
-      setVisible(false);
-      try {
-        sessionStorage.setItem("ke_prelu_v2", "1");
-      } catch {
-        /* La bienvenida no requiere almacenamiento. */
-      }
-    }, 920);
-    return () => clearTimeout(t);
-  }, [visible]);
-  if (!visible) return null;
-  return (
-    <div
-      className="prelude"
-      role="status"
-      aria-label="Abriendo el teatro de Krem Essentía"
-    >
-      <div>
-        <Wordmark />
-        <div className="bottle-conveyor" aria-hidden="true">
-          <span>
-            {Array.from({ length: 14 }, (_, i) => (
-              <i key={i} />
-            ))}
-          </span>
-        </div>
-      </div>
-      <button onClick={() => setVisible(false)} className="tiny-label">
-        Entrar a la maison
-      </button>
-    </div>
-  );
-}
-
-function Footer({ shop }: { shop: Maison }) {
-  return (
-    <footer className="maison-footer">
-      <div className="footer-main page-width">
-        <div className="footer-brand">
-          <a href="#inicio" aria-label="Volver al inicio">
-            <Wordmark />
-          </a>
-          <p>
-            Tu esencia, <em>tus reglas.</em>
-          </p>
-        </div>
-        <div className="footer-links">
-          <span className="tiny-label">El programa</span>
-          <a href="#colecciones">Las colecciones</a>
-          <a href="#galeria">El cuaderno olfativo</a>
-          <a href="#vitrina">La vitrina</a>
-          <a href="#campanas">Campañas</a>
-        </div>
-        <div className="footer-links">
-          <span className="tiny-label">Tu atelier</span>
-          <button onClick={() => shop.openOracle()}>El Oráculo</button>
-          <button onClick={() => shop.openCart("favorites")}>
-            Mis favoritos
-          </button>
-          <button onClick={() => shop.openCart()}>Mi bolsa de selección</button>
-        </div>
-        <div className="footer-links">
-          <span className="tiny-label">La atmósfera</span>
-          <button onClick={() => changeLight(shop)}>
-            <Icon name={shop.theme === "light" ? "moon" : "sun"} size={14} />
-            {shop.theme === "light" ? "Boutique nocturna" : "Papel y oro"}
-          </button>
-          <button aria-pressed={shop.christmas} onClick={shop.toggleSeason}>
-            <Icon name="sparkle" size={14} />
-            {shop.christmas
-              ? "Volver a la edición clásica"
-              : "Edición de Navidad"}
-          </button>
-          <span>
-            <Icon name="pin" size={14} />
-            Honduras · Lempiras
-          </span>
-        </div>
-      </div>
-      <div className="footer-legal page-width">
-        <span>© {new Date().getFullYear()} Krem · Essentía</span>
-        <p>
-          Fragancias de inspiración independientes. Las marcas citadas son
-          referencias olfativas, sin afiliación comercial.
-        </p>
-        <a href="#inicio" aria-label="Volver arriba">
-          <Icon name="arrow" size={17} />
-        </a>
-      </div>
-    </footer>
-  );
-}
+/**
+ * Los siete actos del recorrido más el <main id="contenido"> completan los
+ * ocho ids del contrato de enlaces profundos (`SECCIONES` en store.ts).
+ * El tono alterna superficie plana, pozo hundido y banda nocturna: es el
+ * ritmo editorial del Déco rehecho. R2 compone cada acto sobre el arte nuevo;
+ * R1 entrega el esqueleto navegable y verificado.
+ */
+const ACTOS = [
+  {
+    id: "inicio",
+    folio: "I",
+    eyebrow: "La Obertura",
+    title: "Krem · Essentía",
+    lead: "Perfumería de inspiración hondureña: archivo botánico, frasco grabado y latón.",
+    note: "Tres frascos de referencia sobre su bandeja, un paisaje grabado en tinta y medio siglo de notas: la obertura abre el recorrido con el héroe votado en R0.",
+    tone: "plain",
+    level: 1,
+    large: true,
+  },
+  {
+    id: "colecciones",
+    folio: "II",
+    eyebrow: "Tres Palcos",
+    title: "Colecciones por carácter",
+    lead: "Él, Ella y Unisex: tres temperamentos de una misma mano.",
+    note: "Cada palco reúne sus familias y sus acuerdos; el carácter abre la puerta, no el género de quien lo lleva.",
+    tone: "sunken",
+    level: 2,
+    large: false,
+  },
+  {
+    id: "galeria",
+    folio: "III",
+    eyebrow: "Galería de Escenas",
+    title: "El cuaderno de escenas",
+    lead: "Planchas de campaña y láminas de referencia, leídas despacio.",
+    note: "El cuaderno conserva cada plancha con su crédito y su proporción original: nada se recorta para caber.",
+    tone: "plain",
+    level: 2,
+    large: false,
+  },
+  {
+    id: "oraculo",
+    folio: "IV",
+    eyebrow: "Consejero de Autor",
+    title: "El Oráculo",
+    lead: "Describe un recuerdo; el oráculo devuelve una familia y una esencia.",
+    note: "El consejero trabaja sobre las notas del catálogo: ninguna recomendación inventa ingredientes que la maison no tenga fichados.",
+    tone: "sunken",
+    level: 2,
+    large: false,
+  },
+  {
+    id: "vitrina",
+    folio: "V",
+    eyebrow: "Le Catalogue",
+    title: "La vitrina de la maison",
+    lead: "Quinientas esencias con nombre propio, filtradas por familia, ocasión y carácter.",
+    note: "Cada expediente despliega su pirámide en tres registros y sus dos presentaciones únicas: 50 ml y 100 ml.",
+    tone: "plain",
+    level: 2,
+    large: false,
+  },
+  {
+    id: "campanas",
+    folio: "VI",
+    eyebrow: "Álbum de Atelier",
+    title: "Campañas",
+    lead: "Cuatro relatos ilustrados en torno al frasco.",
+    note: "El álbum se lee como un cuaderno de época: plancha, crédito y nota al margen.",
+    tone: "sunken",
+    level: 2,
+    large: false,
+  },
+  {
+    id: "gabinete",
+    folio: "VII",
+    eyebrow: "Le Cabinet",
+    title: "El gabinete",
+    lead: "Recorrido monumental por los armarios de la colección.",
+    note: "El gabinete cierra el acto público: quinientas esencias ordenadas por armario, con su marcador de progreso y su regreso a la obertura.",
+    tone: "night",
+    level: 2,
+    large: false,
+  },
+] as const;
 
 export default function App() {
   const shop = useMaison();
-  useReveals();
-  useChoreography();
   return (
     <>
-      <a href="#contenido" className="skip-link">
+      <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
-      <Header shop={shop} />
-      <AnimatedScrollbar />
-      <CursorAtelier />
-      <SceneVeil trigger={shop.panel ?? "root"} />
+      <MaisonHeader shop={shop} />
       <main id="contenido">
-        <Hero shop={shop} />
-        <TopCampaignRibbon shop={shop} />
-        <Collections shop={shop} />
-        <FilmGallery shop={shop} />
-        <MidCampaignInterlude shop={shop} />
-        <OracleInvitation shop={shop} />
-        <Catalog shop={shop} />
-        <section className="gabinete-intro page-width">
-          <div className="gabinete-intro-head" data-reveal>
-            <div>
-              <Eyebrow>Le grand répertoire</Eyebrow>
-              <KineticHeading
-                text="Quinientas esencias, un solo gesto"
-                as="h2"
-                className="gabinete-intro-title"
-              />
-            </div>
-            <div className="gabinete-intro-aside">
-              <p className="gabinete-intro-copy">
-                Recorre el armario completo de la maison: alta costura, Oriente,
-                perfumería de autor e íconos contemporáneos, desplegados como
-                una colección que no termina.
-              </p>
-              <Magnetic>
-                <button
-                  type="button"
-                  className="button button-ink"
-                  onClick={() => shop.openOracle()}
-                >
-                  <Icon name="sparkle" size={15} />
-                  Hallar mi esencia entre 500
-                  <Icon name="arrow" size={15} />
-                </button>
-              </Magnetic>
-            </div>
-          </div>
-        </section>
-        <Cabinet shop={shop} />
-        <KineticBand
-          tone="gold"
-          size="lg"
-          items={[
-            "Quinientas esencias",
-            "Ocho casas de referencia",
-            "Una interpretación de su esencia",
-            "Honduras · Lempiras",
-          ]}
-        />
-        <CampaignStories shop={shop} />
+        {ACTOS.map((acto) => (
+          <Act key={acto.id} id={acto.id} tone={acto.tone} titleId={`${acto.id}-titulo`}>
+            <ActHeading
+              id={`${acto.id}-titulo`}
+              folio={acto.folio}
+              eyebrow={acto.eyebrow}
+              title={acto.title}
+              lead={acto.lead}
+              level={acto.level}
+              large={acto.large}
+            />
+            <p className="act-note">{acto.note}</p>
+          </Act>
+        ))}
       </main>
-      <Footer shop={shop} />
-      {shop.panel === "search" && <Search shop={shop} />}
-      {shop.panel === "product" && (
-        <Product key={shop.product.id} shop={shop} />
-      )}
-      {shop.panel === "cart" && <Bag shop={shop} />}
-      {shop.panel === "oracle" && <Oracle shop={shop} />}
-      {shop.panel === "program" && <Program shop={shop} />}
-      {shop.panel === "menu" && (
-        <Modal title="Menú de la Maison" drawer onClose={shop.close}>
-          <div className="panel-content mobile-nav-panel">
-            <Eyebrow>Le programme</Eyebrow>
-            <h2>
-              La <em>Maison</em>
-            </h2>
-            <nav aria-label="Navegación móvil">
-              {([
-                ["inicio", "La Maison"],
-                ["colecciones", "Colecciones"],
-                ["galeria", "Galería olfativa"],
-                ["vitrina", "La vitrina"],
-              ] as const).map(([id, text]) => (
-                <button
-                  key={id}
-                  onClick={() => {
-                    shop.close();
-                    requestAnimationFrame(() => goTo(id));
-                  }}
-                >
-                  {text}
-                  <Icon name="diagonal" size={17} />
-                </button>
-              ))}
-              <button onClick={() => shop.openOracle()}>
-                El Oráculo
-                <Icon name="sparkle" size={17} />
-              </button>
-            </nav>
-            <div className="mobile-settings">
-              <button onClick={() => shop.openCart("favorites")}>
-                <Icon name="heart" size={15} />
-                Mis favoritos ({shop.favorites.length})
-              </button>
-              <button onClick={() => changeLight(shop)}>
-                <Icon name="sun" size={15} />
-                Cambiar iluminación
-              </button>
-              <button onClick={shop.toggleSeason}>
-                <Icon name="sparkle" size={15} />
-                {shop.christmas ? "Edición clásica" : "Temporada de Navidad"}
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
-      {shop.toast && !shop.panel && (
-        <div className="cart-toast" role="status">
-          <Icon name="check" size={16} />
-          <span>{shop.toast.text}</span>
-          <button onClick={() => shop.openCart()}>
-            Ver bolsa
-            <Icon name="arrow" size={13} />
-          </button>
-        </div>
-      )}
-      <Prelude />
+      <MaisonFooter />
+      <div className="toast-region" role="status" aria-live="polite">
+        {shop.toast ? <p className="toast">{shop.toast.text}</p> : null}
+      </div>
     </>
   );
 }

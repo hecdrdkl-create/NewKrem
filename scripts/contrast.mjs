@@ -114,22 +114,22 @@ function readTokens(source, selector) {
 const PAIRS = [
   { text: "--ink", bg: "--paper", label: "Tinta sobre papel" },
   { text: "--ink", bg: "--paper-deep", label: "Tinta sobre papel hundido" },
-  { text: "--ink", bg: "--sheet", label: "Tinta sobre hoja" },
-  { text: "--muted", bg: "--paper", label: "Secundario sobre papel" },
-  { text: "--muted", bg: "--sheet", label: "Secundario sobre hoja" },
-  { text: "--muted", bg: "--paper-deep", label: "Secundario sobre papel hundido" },
-  { text: "--gold", bg: "--paper", label: "Oro sobre papel", large: true },
-  { text: "--gold", bg: "--sheet", label: "Oro sobre hoja", large: true },
-  { text: "--gold-dark", bg: "--paper", label: "Oro fuerte sobre papel" },
-  { text: "--gold-dark", bg: "--sheet", label: "Oro fuerte sobre hoja" },
-  { text: "--on-forest", bg: "--forest", label: "Texto sobre bosque" },
-  { text: "--ink", bg: "--rose", label: "Tinta sobre rosa" },
-  { text: "--ink", bg: "--sage", label: "Tinta sobre salvia" },
-  { text: "--ink", bg: "--amber", label: "Tinta sobre ámbar" },
-  // Sin uso real como texto hoy: se vigilan, no se exigen.
-  { text: "--gold-light", bg: "--paper", label: "Oro claro sobre papel", large: true, decorative: true },
-  { text: "--gold-accessible", bg: "--paper", label: "Oro accesible sobre papel", decorative: true },
-  { text: "--wine", bg: "--paper", label: "Vino sobre papel", decorative: true },
+  { text: "--ink", bg: "--sheet", label: "Tinta sobre superficie elevada" },
+  { text: "--ink-soft", bg: "--paper", label: "Tinta secundaria sobre papel" },
+  { text: "--ink-soft", bg: "--sheet", label: "Tinta secundaria sobre elevada" },
+  { text: "--ink-faint", bg: "--paper", label: "Tinta terciaria (folios) sobre papel" },
+  { text: "--brass", bg: "--paper", label: "Latón de estructura sobre papel (label pequeña)" },
+  { text: "--brass", bg: "--sheet", label: "Latón de estructura sobre elevada" },
+  { text: "--amber", bg: "--paper", label: "Ámbar profundo (enlaces) sobre papel" },
+  { text: "--cream", bg: "--night", label: "Crema sobre noche" },
+  { text: "--cream", bg: "--velvet", label: "Crema sobre terciopelo (campaña)" },
+  { text: "--on-night-soft", bg: "--night", label: "Secundaria sobre noche" },
+  { text: "--brass-bright", bg: "--night", label: "Latón luz sobre noche (labels)" },
+  { text: "--amber-on-night", bg: "--night", label: "Ámbar sobre noche (enlaces)" },
+  { text: "--selection-ink", bg: "--selection-bg", label: "Selección de texto" },
+  // Sin uso como texto: se vigilan, no se exigen.
+  { text: "--line-strong", bg: "--paper", label: "Filete fuerte sobre papel", decorative: true },
+  { text: "--brass-bright", bg: "--velvet", label: "Latón luz sobre terciopelo", large: true, decorative: true },
 ];
 
 const fallosConversor = selfTestColor();

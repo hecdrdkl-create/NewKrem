@@ -1,137 +1,68 @@
-// ============================================================================
-// KREM · ESSENTÍA — PRIMITIVAS DE ICONO
-// Movidas desde `src/maison/UI.tsx` en FASE 3 sin alterar un solo atributo:
-// trazados, `viewBox`, grosores y `aria-hidden` son byte a byte los originales,
-// de modo que el DOM pintado no cambia y cualquier diff es puramente de ruta.
-// ============================================================================
+import type { ReactElement } from "react";
 
-const paths = {
-  search: (
+/**
+ * Iconografía del rediseño: trazo fino de 1,5 sobre retícula de 24, en
+ * `currentColor` para heredar tinta o latón del contexto. Decorativa siempre
+ * (`aria-hidden`): el nombre accesible vive en el `aria-label` del control.
+ */
+export type IconName =
+  | "sun"
+  | "moon"
+  | "sparkle"
+  | "arrow"
+  | "bag"
+  | "search"
+  | "close"
+  | "heart";
+
+const TRAZOS: Record<IconName, ReactElement> = {
+  sun: (
     <>
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="m15.5 15.5 5 5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+    </>
+  ),
+  moon: <path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7Z" />,
+  sparkle: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />,
+  arrow: (
+    <>
+      <path d="M4 12h15" />
+      <path d="M13 6l6 6-6 6" />
     </>
   ),
   bag: (
     <>
-      <path d="m5 7.5-1 13h16l-1-13z" />
-      <path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3" />
+      <path d="M6 8h12l-1.1 12H7.1L6 8Z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
     </>
   ),
-  sun: (
+  search: (
     <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+      <circle cx="11" cy="11" r="6" />
+      <path d="M20 20l-4.2-4.2" />
     </>
   ),
-  moon: <path d="M19.8 15A8.6 8.6 0 0 1 9 4.2 8.8 8.8 0 1 0 19.8 15Z" />,
-  arrow: <path d="M3 12h17m-6-6 6 6-6 6" />,
-  diagonal: <path d="M5 19 19 5M6 5h13v13" />,
-  down: <path d="M12 3v17m-6-6 6 6 6-6" />,
-  prev: <path d="m14.5 5-7 7 7 7" />,
-  next: <path d="m9.5 5 7 7-7 7" />,
-  chevron: <path d="m6 9 6 6 6-6" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
   heart: (
-    <path d="M20.5 5.5c-2-2-5.6-1.5-8.5 1.4-2.9-2.9-6.5-3.4-8.5-1.4C.2 9 3.3 13.4 6.4 16.3L12 21l5.6-4.7c3.1-2.9 6.2-7.3 2.9-10.8Z" />
-  ),
-  close: <path d="m6 6 12 12M18 6 6 18" />,
-  sparkle: (
-    <>
-      <path d="m11 2 2.1 6.9L20 11l-6.9 2.1L11 20l-2.1-6.9L2 11l6.9-2.1Z" />
-      <path d="m19 1 .9 2.1L22 4l-2.1.9L19 7l-.9-2.1L16 4l2.1-.9Z" />
-    </>
-  ),
-  menu: <path d="M3 7h18M3 16h18" />,
-  minus: <path d="M5 12h14" />,
-  plus: <path d="M5 12h14M12 5v14" />,
-  check: <path d="m4 12 5 5L20 6" />,
-  remove: (
-    <>
-      <path d="M4 6h16M9 6V3h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7" />
-    </>
-  ),
-  book: (
-    <>
-      <path d="M3 4c3-1 6 0 9 2 3-2 6-3 9-2v15c-3-1-6 0-9 2-3-2-6-3-9-2zm9 2v15" />
-    </>
-  ),
-
-  play: <path d="m8 4 11 8-11 8Z" />,
-  pause: <path d="M8 5v14M16 5v14" />,
-  pin: (
-    <>
-      <path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z" />
-      <circle cx="12" cy="8.5" r="2.3" />
-    </>
-  ),
-  feather: (
-    <>
-      <path d="M4 21 18 5M7 17C1 10 11 0 22 2c1 11-7 21-15 15Z" />
-      <path d="M9 15h6m-2-5h5" />
-    </>
+    <path d="M12 20s-7-4.4-7-9.4A4 4 0 0 1 12 7.4a4 4 0 0 1 7 3.2C19 15.6 12 20 12 20Z" />
   ),
 };
 
-export type IconName = keyof typeof paths;
-export function Icon({
-  name,
-  size = 19,
-  filled = false,
-  className = "",
-}: {
-  name: IconName;
-  size?: number;
-  filled?: boolean;
-  className?: string;
-}) {
+export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return (
     <svg
-      className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
+      fill="none"
       stroke="currentColor"
-      strokeWidth="1.45"
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      focusable="false"
     >
-      {paths[name]}
-    </svg>
-  );
-}
-
-export function Monogram({ size = 39 }: { size?: number }) {
-  return (
-    <svg
-      className="monogram"
-      width={size}
-      height={size * 1.14}
-      viewBox="0 0 44 50"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M22 1 42 25 22 49 2 25Z"
-        stroke="currentColor"
-        strokeWidth=".95"
-      />
-      <path
-        d="M22 6 37.5 25 22 44 6.5 25Z"
-        stroke="currentColor"
-        strokeWidth=".45"
-      />
-      <path
-        d="M13 15h8m-4 0v20m-4 0h8m-4-9 12-11m-6 0h9m-10 7 10 13m-6 0h9"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <path
-        d="M23 19v12m0-12h7m-7 6h5m-5 6h7"
-        stroke="currentColor"
-        strokeWidth=".8"
-      />
+      {TRAZOS[name]}
     </svg>
   );
 }

@@ -48,25 +48,8 @@
       type="font/woff2"
       crossorigin
     />
-    <!-- Precarga del héroe en AVIF, el formato que el <picture> elegirá primero.
-         El `type` hace que un navegador sin AVIF descarte la precarga (y pida
-         el WebP por su camino normal) en vez de descargar los dos formatos. -->
-    <link
-      rel="preload"
-      href="/art/atelier.avif"
-      as="image"
-      type="image/avif"
-      media="(min-width: 701px)"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      href="/art/atelier-mobile.avif"
-      as="image"
-      type="image/avif"
-      media="(max-width: 700px)"
-      fetchpriority="high"
-    />
+    <!-- Las precargas del héroe vuelven en R2 con la plancha nueva votada en
+         R0 (design/redesign-originals/hero-atelier.jpg). -->
     <link
       rel="icon"
       type="image/svg+xml"

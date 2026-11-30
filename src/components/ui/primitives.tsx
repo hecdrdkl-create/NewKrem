@@ -1,62 +1,79 @@
-// ============================================================================
-// KREM · ESSENTÍA — PRIMITIVAS DE MARCA Y ETIQUETADO
-// Movidas desde `src/maison/UI.tsx` en FASE 3 sin alterar un solo atributo:
-// `className`, jerarquía de nodos, `aria-*` y comportamiento de `goTo` son byte
-// a byte los originales, de modo que el DOM pintado no cambia y cualquier diff
-// es puramente de ruta. Lo que quedó en `maison/UI.tsx` es estado (diálogos y
-// revelados), no presentación.
-// ============================================================================
-
 import type { ReactNode } from "react";
-import { Monogram } from "./icons";
 
-export function Wordmark({ small = false }: { small?: boolean }) {
+/**
+ * Primitivas editoriales del rediseño R1.
+ * Solo estructura y clases: el aspecto vive en base.css/shell.css y los
+ * valores en src/design/. Ninguna primitiva declara color ni z-index.
+ */
+
+export function Wordmark() {
   return (
-    <span className={"wordmark" + (small ? " wordmark-small" : "")}>
-      <Monogram />
-      <span>
-        <span className="wordmark-name">
-          Krem <b>·</b> Essentía
-        </span>
-        <span className="wordmark-caption">Perfumería exclusiva</span>
-      </span>
+    <span className="wordmark">
+      Krem <em>·</em> Essentía
     </span>
   );
 }
 
-export function Eyebrow({
-  children,
-  light = false,
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="act-eyebrow">{children}</p>;
+}
+
+/**
+ * Cabecera de acto: folio en Tenor, ceja en Jost mayúsculas, titular en
+ * Cormorant y entradilla en cursiva. `level` permite que la obertura lleve
+ * el único h1 de la página sin duplicar la pieza.
+ */
+export function ActHeading({
+  id,
+  folio,
+  eyebrow,
+  title,
+  lead,
+  level = 2,
+  large = false,
 }: {
-  children: ReactNode;
-  light?: boolean;
+  id: string;
+  folio: string;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  level?: 1 | 2;
+  large?: boolean;
 }) {
+  const Titular = level === 1 ? "h1" : "h2";
   return (
-    <div className={"eyebrow" + (light ? " eyebrow-light" : "")}>
-      <span className="rule-diamond" aria-hidden="true" />
-      {children}
-    </div>
+    <header className="act-heading">
+      <p className="act-folio" aria-hidden="true">
+        Acto {folio}
+      </p>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <Titular id={id} className={large ? "act-title act-title--lg" : "act-title"}>
+        {title}
+      </Titular>
+      {lead ? <p className="act-lead">{lead}</p> : null}
+    </header>
   );
 }
 
-export const genderLabel = {
-  el: "Para él",
-  ella: "Para ella",
-  unisex: "Unisex",
-};
-export const categoryLabel = {
-  disenador: "Diseñador",
-  arabe: "Árabe",
-  nicho: "Nicho",
-  celebridad: "Celebridad",
-};
-export const two = (value: number) => String(value).padStart(2, "0");
-export const goTo = (id: string) =>
-  document
-    .getElementById(id)
-    ?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-      block: "start",
-    });
+/**
+ * Sección-acto con su id del contrato de enlaces profundos y uno de los
+ * tres tonos de superficie del ritmo editorial.
+ */
+export function Act({
+  id,
+  titleId,
+  tone = "plain",
+  children,
+}: {
+  id: string;
+  titleId: string;
+  tone?: "plain" | "sunken" | "night";
+  children: ReactNode;
+}) {
+  const clase = tone === "plain" ? "act" : `act act--${tone}`;
+  return (
+    <section id={id} className={clase} aria-labelledby={titleId}>
+      <div className="act-shell">{children}</div>
+    </section>
+  );
+}
