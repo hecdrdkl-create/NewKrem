@@ -1,94 +1,47 @@
 import { MaisonFooter } from "./components/shell/MaisonFooter";
 import { MaisonHeader } from "./components/shell/MaisonHeader";
 import { Act, ActHeading } from "./components/ui/primitives";
+import { Campanas } from "./components/sections/Campanas";
+import { Colecciones } from "./components/sections/Colecciones";
+import { Cuaderno } from "./components/sections/Cuaderno";
+import { Obertura } from "./components/sections/Obertura";
 import { useMaison } from "./maison/store";
 
 /**
  * Los siete actos del recorrido más el <main id="contenido"> completan los
  * ocho ids del contrato de enlaces profundos (`SECCIONES` en store.ts).
  * El tono alterna superficie plana, pozo hundido y banda nocturna: es el
- * ritmo editorial del Déco rehecho. R2 compone cada acto sobre el arte nuevo;
- * R1 entrega el esqueleto navegable y verificado.
+ * ritmo editorial del Déco rehecho.
+ *
+ * R2 compone sobre el arte nuevo los actos I, II, III y VI; los actos IV, V y
+ * VII conservan su cabecera y su nota como lugar reservado para R3 (Oráculo,
+ * vitrina) y R4 (gabinete y movimiento), sin inventar interfaz a medio hacer.
  */
-const ACTOS = [
-  {
-    id: "inicio",
-    folio: "I",
-    eyebrow: "La Obertura",
-    title: "Krem · Essentía",
-    lead: "Perfumería de inspiración hondureña: archivo botánico, frasco grabado y latón.",
-    note: "Tres frascos de referencia sobre su bandeja, un paisaje grabado en tinta y medio siglo de notas: la obertura abre el recorrido con el héroe votado en R0.",
-    tone: "plain",
-    level: 1,
-    large: true,
-  },
-  {
-    id: "colecciones",
-    folio: "II",
-    eyebrow: "Tres Palcos",
-    title: "Colecciones por carácter",
-    lead: "Él, Ella y Unisex: tres temperamentos de una misma mano.",
-    note: "Cada palco reúne sus familias y sus acuerdos; el carácter abre la puerta, no el género de quien lo lleva.",
-    tone: "sunken",
-    level: 2,
-    large: false,
-  },
-  {
-    id: "galeria",
-    folio: "III",
-    eyebrow: "Galería de Escenas",
-    title: "El cuaderno de escenas",
-    lead: "Planchas de campaña y láminas de referencia, leídas despacio.",
-    note: "El cuaderno conserva cada plancha con su crédito y su proporción original: nada se recorta para caber.",
-    tone: "plain",
-    level: 2,
-    large: false,
-  },
-  {
-    id: "oraculo",
+
+/** Cabeceras de los actos aún reservados: folio, ceja, titular y entradilla. */
+const RESERVAS = {
+  oraculo: {
     folio: "IV",
     eyebrow: "Consejero de Autor",
     title: "El Oráculo",
     lead: "Describe un recuerdo; el oráculo devuelve una familia y una esencia.",
-    note: "El consejero trabaja sobre las notas del catálogo: ninguna recomendación inventa ingredientes que la maison no tenga fichados.",
-    tone: "sunken",
-    level: 2,
-    large: false,
+    note: "El consejero trabaja sobre las notas del catálogo: ninguna recomendación inventa ingredientes que la maison no tenga fichados. Su mesa llega con R3.",
   },
-  {
-    id: "vitrina",
+  vitrina: {
     folio: "V",
     eyebrow: "Le Catalogue",
     title: "La vitrina de la maison",
     lead: "Quinientas esencias con nombre propio, filtradas por familia, ocasión y carácter.",
-    note: "Cada expediente despliega su pirámide en tres registros y sus dos presentaciones únicas: 50 ml y 100 ml.",
-    tone: "plain",
-    level: 2,
-    large: false,
+    note: "Cada expediente despliega su pirámide en tres registros y sus dos presentaciones únicas: 50 ml y 100 ml. La vitrina completa llega con R3.",
   },
-  {
-    id: "campanas",
-    folio: "VI",
-    eyebrow: "Álbum de Atelier",
-    title: "Campañas",
-    lead: "Cuatro relatos ilustrados en torno al frasco.",
-    note: "El álbum se lee como un cuaderno de época: plancha, crédito y nota al margen.",
-    tone: "sunken",
-    level: 2,
-    large: false,
-  },
-  {
-    id: "gabinete",
+  gabinete: {
     folio: "VII",
     eyebrow: "Le Cabinet",
     title: "El gabinete",
     lead: "Recorrido monumental por los armarios de la colección.",
-    note: "El gabinete cierra el acto público: quinientas esencias ordenadas por armario, con su marcador de progreso y su regreso a la obertura.",
-    tone: "night",
-    level: 2,
-    large: false,
+    note: "El gabinete cierra el acto público: quinientas esencias ordenadas por armario, con su marcador de progreso y su regreso a la obertura. Se monta en R4.",
   },
-] as const;
+} as const;
 
 export default function App() {
   const shop = useMaison();
@@ -99,20 +52,88 @@ export default function App() {
       </a>
       <MaisonHeader shop={shop} />
       <main id="contenido">
-        {ACTOS.map((acto) => (
-          <Act key={acto.id} id={acto.id} tone={acto.tone} titleId={`${acto.id}-titulo`}>
-            <ActHeading
-              id={`${acto.id}-titulo`}
-              folio={acto.folio}
-              eyebrow={acto.eyebrow}
-              title={acto.title}
-              lead={acto.lead}
-              level={acto.level}
-              large={acto.large}
-            />
-            <p className="act-note">{acto.note}</p>
-          </Act>
-        ))}
+        {/* I · a sangre: la plancha votada en R0 con el único h1 de la página */}
+        <Act id="inicio" titleId="inicio-titulo" bleed>
+          <Obertura />
+        </Act>
+
+        <Act id="colecciones" titleId="colecciones-titulo" tone="sunken">
+          <ActHeading
+            id="colecciones-titulo"
+            folio="II"
+            eyebrow="Tres Palcos"
+            title="Colecciones por carácter"
+            lead="Él, Ella y Unisex: tres temperamentos de una misma mano."
+          />
+          <p className="act-note">
+            Cada palco abre la vitrina ya filtrada por su carácter: el temperamento
+            abre la puerta, no el género de quien lo lleva.
+          </p>
+          <Colecciones shop={shop} />
+        </Act>
+
+        <Act id="galeria" titleId="galeria-titulo">
+          <ActHeading
+            id="galeria-titulo"
+            folio="III"
+            eyebrow="Galería de Escenas"
+            title="El cuaderno de escenas"
+            lead="Planchas de campaña y láminas de referencia, leídas despacio."
+          />
+          <p className="act-note">
+            El cuaderno conserva cada plancha con su crédito y su proporción
+            original: nada se recorta para caber.
+          </p>
+          <Cuaderno />
+        </Act>
+
+        <Act id="oraculo" titleId="oraculo-titulo" tone="sunken">
+          <ActHeading
+            id="oraculo-titulo"
+            folio={RESERVAS.oraculo.folio}
+            eyebrow={RESERVAS.oraculo.eyebrow}
+            title={RESERVAS.oraculo.title}
+            lead={RESERVAS.oraculo.lead}
+          />
+          <p className="act-note">{RESERVAS.oraculo.note}</p>
+        </Act>
+
+        <Act id="vitrina" titleId="vitrina-titulo">
+          <ActHeading
+            id="vitrina-titulo"
+            folio={RESERVAS.vitrina.folio}
+            eyebrow={RESERVAS.vitrina.eyebrow}
+            title={RESERVAS.vitrina.title}
+            lead={RESERVAS.vitrina.lead}
+          />
+          <p className="act-note">{RESERVAS.vitrina.note}</p>
+        </Act>
+
+        <Act id="campanas" titleId="campanas-titulo" tone="sunken">
+          <ActHeading
+            id="campanas-titulo"
+            folio="VI"
+            eyebrow="Álbum de Atelier"
+            title="Campañas"
+            lead="Un relato ilustrado en torno al frasco: Nocturno."
+          />
+          <p className="act-note">
+            El álbum se lee como un cuaderno de época: plancha a sangre, crédito
+            y nota al margen.
+          </p>
+          <Campanas />
+        </Act>
+
+        <Act id="gabinete" titleId="gabinete-titulo" tone="night">
+          <ActHeading
+            id="gabinete-titulo"
+            folio={RESERVAS.gabinete.folio}
+            eyebrow={RESERVAS.gabinete.eyebrow}
+            title={RESERVAS.gabinete.title}
+            lead={RESERVAS.gabinete.lead}
+          />
+          <p className="act-note">{RESERVAS.gabinete.note}</p>
+        </Act>
       </main>
       <MaisonFooter />
       <div className="toast-region" role="status" aria-live="polite">

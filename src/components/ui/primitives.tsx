@@ -58,22 +58,30 @@ export function ActHeading({
 /**
  * Sección-acto con su id del contrato de enlaces profundos y uno de los
  * tres tonos de superficie del ritmo editorial.
+ *
+ * `bleed` reserva el acto para una plancha a sangre (la obertura): se retira
+ * el caparazón de medida y el hijo decide su propio ancho y su propia
+ * reserva de caja. Solo la obertura lo usa hoy.
  */
 export function Act({
   id,
   titleId,
   tone = "plain",
+  bleed = false,
   children,
 }: {
   id: string;
   titleId: string;
   tone?: "plain" | "sunken" | "night";
+  bleed?: boolean;
   children: ReactNode;
 }) {
-  const clase = tone === "plain" ? "act" : `act act--${tone}`;
+  const clase = ["act", tone === "plain" ? "" : `act--${tone}`, bleed ? "act--bleed" : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section id={id} className={clase} aria-labelledby={titleId}>
-      <div className="act-shell">{children}</div>
+      {bleed ? children : <div className="act-shell">{children}</div>}
     </section>
   );
 }

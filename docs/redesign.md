@@ -200,6 +200,7 @@ esto se implementa en R0–R3: el sitio es usable y completo sin movimiento.
 ## 9 · Riesgos anotados
 
 1. **Campaña 1024 px**: formatos anchos suaves → original ancho adicional en R2.
+   *(Resuelto en R2: `campaign-nocturne-wide.jpg` 1376×768 votado y derivado.)*
 2. **Reescribir smoke** es el trabajo más caro de R1; se hace primero, no al
    final, para que cada fase siguiente se verifique contra el contrato nuevo.
 3. **No tocar `src/data/*`**: cualquier cambio rompería el SHA de §7 y la
@@ -207,3 +208,52 @@ esto se implementa en R0–R3: el sitio es usable y completo sin movimiento.
 4. **Tentación del ornamento**: el Déco rehecho puede degenerar en filetes por
    todas partes. Regla de la casa: el latón aparece en **líneas de estructura**
    (reglas, arcos, folios), nunca como borde decorativo alrededor de tarjetas.
+
+## 10 · Bitácora R2 — recorrido editorial
+
+**Arte.** `campaign-nocturne-wide.jpg` (1376×768) votado y sumado a
+`design/redesign-originals/` (el primer intento salió díptico con costura
+visible: descartado). El pipeline reescrito
+(`scripts/optimize-images.mjs`) deriva **12 archivos —11 AVIF— en 1,26 MB
+frente a 2,48 MB de originales (−49 %)**, emite `src/data/imageMeta.ts`
+(12 entradas con w/h/ratio/lqip) y el OG; `npm run images:check` en verde y
+retira huérfanos.
+
+**Campañas.** El contrato de cuatro campañas y nueve emplazamientos se retiró
+con el arte viejo: sus planchas ya no existen y apuntar a ellas sería mentir.
+`src/data/campaigns.ts` describe ahora una familia (**Nocturno**) con tres
+planchas más el héroe: `PLATES` con anchos reales por plancha, alt honestos y
+crédito; `AD_PLACEMENTS` con los seis emplazamientos que R2 compone; helpers
+de srcset/respaldo. El smoke verifica que toda plancha declarada existe en
+disco y que el catálogo cubre cada WebP sin inventar ninguna.
+
+**Actos compuestos.** I · Obertura a sangre con cuatro fuentes AVIF/WebP en
+dos franjas de ancho, `<img>` con `width`/`height` del catálogo (CLS cerrado)
+y precargas por franja en `index.html`; II · Tres Palcos como botones que
+filtran la vitrina por carácter con el recuento real del catálogo; III ·
+Cuaderno de escenas con tres láminas que reservan su proporción y su crédito;
+VI · Álbum de atelier con plancha a sangre, copy sobre veladura de noche al
+78 %, portada vertical y viñeta. Los actos IV, V y VII conservan cabecera y
+nota como lugar reservado para R3/R4: nada de interfaz a medio hacer.
+
+**Tipografía sobre plancha.** El héroe no conmuta con el tema (la plancha es la
+misma), así que consume tokens invariantes: terciopelo sobre el cielo crema de
+la plancha (≈10–16:1 en el peor punto de la zona de copy) y el álbum crema
+sobre veladura de noche al 78 %: en el peor caso (píxel más claro de la
+plancha detrás) el compuesto resulta ≈#3f4036 y la crema da ≈8,8:1. Ambos
+cálculos quedan anotados aquí; `contrast.mjs` conserva los pares simétricos
+crema/terciopelo y crema/noche.
+
+**Deudas de R1 pagadas.** Vuelven las precargas del héroe; los checks de
+campaña diferidos vuelven al smoke como bloque «Planchas de campaña y
+emplazamientos», más un bloque «Actos con imagen» (width/height del héroe,
+cuatro fuentes, proporción de láminas, tres palcos, álbum, alt en toda
+imagen de `main`).
+
+**Puertas al cierre de R2.** typecheck 0 · build CSS 3,25 KB gzip y JS
+inicial 82,7 KB gzip (tope 220) · smoke **64/64** (axe 0 violaciones AA) ·
+contrast `--strict` 0 reales · tokens:check y tokens:audit 0 · images:check ✓.
+
+**Riesgo anotado para R3/R4.** La plancha de papel (`art/paper-1024`, sin AVIF
+por diseño: es fondo de imagen) queda declarada pero sin componer; si R4 no la
+compone como textura de algún acto, se retira del pipeline en R4.

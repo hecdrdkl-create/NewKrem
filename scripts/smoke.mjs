@@ -36,7 +36,8 @@ export { default as App } from "./src/App";
 export { createElement, act } from "react";
 export { createRoot } from "react-dom/client";
 export { PERFUMES, PRESENTATIONS, BOUTIQUE_CONFIG } from "./src/data/catalog";
-export { AD_PLACEMENTS, CAMPAIGNS } from "./src/data/campaigns";
+export { AD_PLACEMENTS, CAMPAIGNS, PLATES } from "./src/data/campaigns";
+export { IMAGE_META } from "./src/data/imageMeta";
 export { buildExpandedCatalog } from "./src/data/catalogExpansion";
 export { buildSelectionSummary, getPresentationInfo } from "./src/utils/orderSummary";
 export { consultOracle, consultChristmasGiftOracle } from "./src/utils/oracleEngine";
@@ -227,6 +228,9 @@ const {
   PRESENTATIONS,
   BOUTIQUE_CONFIG,
   AD_PLACEMENTS,
+  CAMPAIGNS,
+  PLATES,
+  IMAGE_META,
 } = mod;
 
 // ---------------------------------------------------------------------------
@@ -315,12 +319,54 @@ check(
   new Set(PERFUMES.map((p) => p.id)).size === PERFUMES.length,
 );
 
-console.log("\n— Publicidad distribuida —");
+console.log("\n— Planchas de campaña y emplazamientos —");
+const PLATE_KEYS = Object.keys(PLATES);
 check(
-  "AD_PLACEMENTS configura 9 emplazamientos",
-  Object.keys(AD_PLACEMENTS).length === 9,
-  `hay ${Object.keys(AD_PLACEMENTS).length}: ${Object.keys(AD_PLACEMENTS).join(", ")}`,
+  "Cada emplazamiento apunta a una plancha declarada en PLATES",
+  Object.values(AD_PLACEMENTS).every((p) => PLATE_KEYS.includes(p)),
+  `${Object.keys(AD_PLACEMENTS).length} emplazamientos: ${Object.keys(AD_PLACEMENTS).join(", ")}`,
 );
+check(
+  "Los anchos de cada plancha suben sin repetir",
+  PLATE_KEYS.every((k) => {
+    const w = PLATES[k].widths;
+    return w.length > 0 && w.every((v, i) => i === 0 || v > w[i - 1]);
+  }),
+);
+const webpEnDisco = ["art", "campaign"].flatMap((dir) =>
+  fs
+    .readdirSync(path.join(root, "public", dir))
+    .filter((f) => f.endsWith(".webp"))
+    .map((f) => `/${dir}/${f}`),
+);
+const declaradas = PLATE_KEYS.flatMap((k) =>
+  PLATES[k].widths.map((w) => `/${PLATES[k].base}-${w}.webp`),
+);
+check(
+  "Toda plancha declarada existe derivada en public/ (sin cuelgues)",
+  declaradas.every((f) => webpEnDisco.includes(f)) && declaradas.length === webpEnDisco.length,
+  `${declaradas.length} declaradas · ${webpEnDisco.length} en disco`,
+);
+const clavesMeta = Object.keys(IMAGE_META).map((k) => `/${k}.webp`);
+check(
+  "El catálogo de imagen cubre cada WebP de arte y campaña, sin inventar",
+  webpEnDisco.every((f) => clavesMeta.includes(f)) && clavesMeta.length === webpEnDisco.length,
+  `${clavesMeta.length} entradas en imageMeta`,
+);
+check(
+  "Toda plancha con contenido lleva alt real (más de 40 caracteres)",
+  PLATE_KEYS.filter((k) => k !== "paper").every((k) => PLATES[k].alt.length > 40),
+);
+check(
+  "La plancha de papel es decorativa: alt vacío, porque es fondo de imagen",
+  PLATES.paper.alt === "",
+);
+check(
+  "La campaña Nocturno declara sus tres planchas y todas existen",
+  CAMPAIGNS.nocturne.plates.length === 3 &&
+    CAMPAIGNS.nocturne.plates.every((p) => PLATE_KEYS.includes(p)),
+);
+
 console.log("\n— Expediente: dialog + pirámide olfativa —");
 check("Ningún dialog abierto al arrancar", count("dialog[open]") === 0, `hay ${count("dialog[open]")}`);
 
@@ -392,6 +438,41 @@ check(
 );
 check("Cabecera adherida con wordmark", doc.querySelector(".site-header .wordmark") !== null);
 check("Pie nocturno con recorrido y presentaciones", count(".site-footer .footer-list a") === 7);
+
+console.log("\n— Actos con imagen (R2) —");
+const todas = (sel) => Array.from(doc.querySelectorAll(sel));
+check(
+  "La obertura reserva la caja del héroe con width/height explícitos",
+  doc.querySelector("img.hero-img")?.getAttribute("width") === "2560" &&
+    doc.querySelector("img.hero-img")?.getAttribute("height") === "1429",
+  `${doc.querySelector("img.hero-img")?.getAttribute("width")}×${doc.querySelector("img.hero-img")?.getAttribute("height")}`,
+);
+check(
+  "El héroe ofrece AVIF y WebP en cuatro fuentes (dos franjas de ancho)",
+  count(".hero picture source") === 4,
+  `hay ${count(".hero picture source")}`,
+);
+check(
+  "Las láminas del cuaderno reservan su proporción (width/height)",
+  todas(".cuaderno-grid img").every(
+    (img) => img.getAttribute("width") !== null && img.getAttribute("height") !== null,
+  ),
+  `${count(".cuaderno-grid img")} láminas`,
+);
+check(
+  "Los tres palcos son botones que filtran la vitrina",
+  count("button.palco") === 3,
+  `hay ${count("button.palco")}`,
+);
+check(
+  "El álbum muestra la plancha ancha, la portada y la viñeta",
+  count(".album-bleed img") === 1 && count(".album-grid img") === 2,
+);
+check(
+  "Ninguna imagen del recorrido carece de atributo alt",
+  todas("main img").every((img) => img.hasAttribute("alt")),
+  `${count("main img")} imágenes`,
+);
 
 console.log("\n— Tema y temporada —");
 const btnTema = doc.querySelector('button[aria-label*="tema"]');

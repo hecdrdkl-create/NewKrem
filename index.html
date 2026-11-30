@@ -26,13 +26,13 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Tres frascos grabados sobre una bandeja dorada, entre colinas botánicas, golondrinas y el arco de la maison."
+      content="Tres frascos de cristal —rosa estriado, ámbar facetado y verde— sobre una bandeja dorada de orfebrería, ante colinas grabadas, golondrinas en vuelo, ramas de laurel y un arco art déco."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og/essentia-og.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Tres frascos grabados sobre una bandeja dorada, entre colinas botánicas, golondrinas y el arco de la maison."
+      content="Tres frascos de cristal —rosa estriado, ámbar facetado y verde— sobre una bandeja dorada de orfebrería, ante colinas grabadas, golondrinas en vuelo, ramas de laurel y un arco art déco."
     />
     <link
       rel="preload"
@@ -48,8 +48,33 @@
       type="font/woff2"
       crossorigin
     />
-    <!-- Las precargas del héroe vuelven en R2 con la plancha nueva votada en
-         R0 (design/redesign-originals/hero-atelier.jpg). -->
+    <!-- Precargas del héroe con la plancha votada en R0: una sola por franja de
+         ancho, en AVIF (el formato que elige el navegador moderno); el resto
+         de formatos y anchos los sirve el <picture> de la obertura. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/art/hero-mobile-720.avif"
+      media="(max-width: 700px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/art/hero-1920.avif"
+      media="(min-width: 701px) and (max-width: 1599px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/art/hero-2560.avif"
+      media="(min-width: 1600px)"
+      fetchpriority="high"
+    />
     <link
       rel="icon"
       type="image/svg+xml"

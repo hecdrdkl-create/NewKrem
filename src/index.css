@@ -7,6 +7,7 @@
      2. design/scales.css   capa ke.scales → tipografía, espacio, profundidad
      3. base.css            SIN capa       → reset, base tipográfica, actos
      4. shell.css           SIN capa       → cabecera, nav, pie, avisos
+     5. acts.css            SIN capa       → actos con plancha (R2)
 
    El CSS sin capa gana a las capas: deliberado, para que los componentes
    puedan definir sus propias custom properties por encima de los tokens.
@@ -21,3 +22,4 @@
 
 @import "./base.css";
 @import "./shell.css";
+@import "./acts.css";
