@@ -8,7 +8,32 @@
       content="Krem · Essentía. Una maison de fragancias de inspiración en Honduras en presentaciones de 50 ml y 100 ml. Explora sus colecciones, pirámides olfativas animadas y campañas."
     />
     <title>Krem · Essentía | Perfumería Exclusiva</title>
-    <meta name="theme-color" content="#f7f5ed" />
+    <meta name="theme-color" content="#f8f6ef" />
+    <!-- Tarjeta social. La imagen es un recorte REAL de la plancha del atelier
+         (public/og/essentia-og.jpg, la genera scripts/build-og.mjs): nada de
+         ella está inventado. Las redes piden URL absoluta; el despliegue debe
+         fijar el dominio y, mientras tanto, la ruta queda relativa a la raíz. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Krem · Essentía" />
+    <meta property="og:title" content="Krem · Essentía | Perfumería Exclusiva" />
+    <meta
+      property="og:description"
+      content="Una maison de fragancias de inspiración en Honduras en presentaciones de 50 ml y 100 ml. Explora sus colecciones, pirámides olfativas animadas y campañas."
+    />
+    <meta property="og:locale" content="es_HN" />
+    <meta property="og:image" content="/og/essentia-og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tres frascos grabados sobre una bandeja dorada, entre colinas botánicas, golondrinas y el arco de la maison."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og/essentia-og.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Tres frascos grabados sobre una bandeja dorada, entre colinas botánicas, golondrinas y el arco de la maison."
+    />
     <link
       rel="preload"
       href="/fonts/cormorant-normal.woff2"
@@ -18,15 +43,29 @@
     />
     <link
       rel="preload"
-      href="/art/atelier.webp"
+      href="/fonts/jost-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Precarga del héroe en AVIF, el formato que el <picture> elegirá primero.
+         El `type` hace que un navegador sin AVIF descarte la precarga (y pida
+         el WebP por su camino normal) en vez de descargar los dos formatos. -->
+    <link
+      rel="preload"
+      href="/art/atelier.avif"
       as="image"
+      type="image/avif"
       media="(min-width: 701px)"
+      fetchpriority="high"
     />
     <link
       rel="preload"
-      href="/art/atelier-mobile.webp"
+      href="/art/atelier-mobile.avif"
       as="image"
+      type="image/avif"
       media="(max-width: 700px)"
+      fetchpriority="high"
     />
     <link
       rel="icon"

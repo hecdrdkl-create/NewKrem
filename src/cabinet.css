@@ -8,7 +8,7 @@
   height: var(--cabinet-scroll, 2600px);
   background:
     radial-gradient(ellipse 70% 60% at 12% 12%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 55% at 88% 82%, color-mix(in srgb, var(--accent-rose, #e9d6ce) 34%, transparent), transparent 72%),
+    radial-gradient(ellipse 60% 55% at 88% 82%, color-mix(in srgb, var(--accent-rose, var(--rose)) 34%, transparent), transparent 72%),
     var(--paper-deep);
   border-block: 1px solid var(--line);
 }
@@ -36,7 +36,7 @@
   font-size: clamp(30px, 3.6vw, 60px);
   line-height: 1.02;
   letter-spacing: -0.05em;
-  margin-top: 13px;
+  margin-top: 12px;
   max-width: 620px;
 }
 .cabinet-readout {
@@ -57,7 +57,7 @@
 }
 .cabinet-counter i {
   font-style: normal;
-  font-size: 18px;
+  font-size: var(--step-lead);
   color: var(--muted);
 }
 .cabinet-counter b {
@@ -85,17 +85,17 @@
 }
 .cabinet-head-copy {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
 }
 .cabinet-readout {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
 }
 .cabinet-ghost {
   position: absolute;
   right: 2%;
   top: -42px;
-  z-index: 0;
+  z-index: var(--z-flat);
   font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
@@ -113,7 +113,7 @@
   margin-top: 8px;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--step-small);
   color: var(--gold-dark);
   min-height: 1.2em;
 }
@@ -132,7 +132,7 @@
   background: transparent;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--step-small);
   color: var(--muted);
   cursor: pointer;
   transition:
@@ -155,7 +155,7 @@
   position: absolute;
   left: 50%;
   top: 0;
-  z-index: 3;
+  z-index: var(--z-content);
   width: 9px;
   height: 9px;
   margin-left: -4.5px;
@@ -204,7 +204,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   width: clamp(88px, 8vw, 150px);
   padding-inline: clamp(12px, 1.6vw, 30px);
   border-right: 1px solid var(--line-strong);
@@ -241,7 +241,7 @@
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-family: var(--label);
-  font-size: 11px;
+  font-size: var(--step-micro);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--ink);
@@ -251,7 +251,7 @@
   transform: rotate(180deg);
   font-family: var(--serif);
   font-style: italic;
-  font-size: 13px;
+  font-size: var(--step-label);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -302,7 +302,7 @@
   transform: translate3d(0, calc(var(--med-wave, 0px) - 12px), 0) scale(1.06);
   background: color-mix(in srgb, var(--gold) 6%, transparent);
   transition-delay: 0s;
-  z-index: 5;
+  z-index: var(--z-focus);
 }
 .medallion-halo {
   position: absolute;
@@ -312,7 +312,7 @@
   height: clamp(52px, 8vh, 76px);
   margin-left: clamp(-26px, -4vh, -38px);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--elixir-glow, rgba(184,146,42,0.35)) 0%, transparent 72%);
+  background: radial-gradient(circle, var(--elixir-glow, color-mix(in srgb, var(--medallion-halo) 35%, transparent)) 0%, transparent 72%);
   opacity: 0.72;
   transition: opacity 0.5s, transform 0.6s var(--ease);
 }
@@ -327,26 +327,26 @@
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  background: linear-gradient(148deg, var(--elixir-a, #d9c79c) 0%, var(--elixir-b, #8c6a2c) 100%);
+  background: linear-gradient(148deg, var(--elixir-a, var(--medallion-brass-lit)) 0%, var(--elixir-b, var(--medallion-brass)) 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(250, 247, 238, 0.18),
-    inset 0 2px 8px rgba(255, 255, 255, 0.3),
-    inset 0 -8px 14px rgba(20, 24, 18, 0.35),
-    0 10px 24px -12px color-mix(in srgb, var(--elixir-b, #8c6a2c) 60%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--medallion-hi) 18%, transparent),
+    inset 0 2px 8px color-mix(in srgb, var(--white) 30%, transparent),
+    inset 0 -8px 14px color-mix(in srgb, var(--medallion-shadow) 35%, transparent),
+    0 10px 24px -12px color-mix(in srgb, var(--elixir-b, var(--medallion-brass)) 60%, transparent);
 }
 .medallion-disc::after {
   content: "";
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--elixir-b, #8c6a2c) 55%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--elixir-b, var(--medallion-brass)) 55%, transparent);
   opacity: 0.65;
 }
 .medallion-glass {
   position: absolute;
   inset: 5px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid color-mix(in srgb, var(--white) 24%, transparent);
 }
 .medallion-core {
   position: absolute;
@@ -355,7 +355,7 @@
   width: 22%;
   height: 22%;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--white) 55%, transparent);
 }
 .medallion-code {
   margin-top: 7px;
@@ -489,7 +489,7 @@
     padding: 12px 8px;
   }
   .medallion-name {
-    font-size: 13px;
+    font-size: var(--step-label);
     -webkit-line-clamp: 2;
   }
   .medallion-brand {

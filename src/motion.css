@@ -9,7 +9,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 999;
+  z-index: var(--z-cursor);
   pointer-events: none;
   will-change: transform;
 }
@@ -198,7 +198,7 @@ body.ke-dialog-open [role="slider"] {
 .scene-veil {
   position: fixed;
   inset: 0;
-  z-index: 950;
+  z-index: var(--z-veil);
   pointer-events: none;
   display: flex;
 }
@@ -223,7 +223,7 @@ body.ke-dialog-open [role="slider"] {
   left: 50%;
   width: 26px;
   height: 26px;
-  margin: -13px 0 0 -13px;
+  margin: -12px 0 0 -12px;
   background: var(--paper);
   transform: rotate(45deg);
   animation: veilGem 0.72s var(--ease) both;

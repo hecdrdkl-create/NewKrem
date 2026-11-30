@@ -1,0 +1,278 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — CAPA DE TOKENS CROMÁTICOS
+   Archivo Botánico · Maison Editorial
+
+   Única fuente de valores cromáticos crudos del sistema. Ningún otro archivo
+   del proyecto declara un color literal: todos referencian var(--token).
+
+   Espacio de color: OKLCH (perceptualmente uniforme). Los valores se generan
+   con scripts/build-tokens.mjs a partir del hex histórico y se validan por ida
+   y vuelta; el error máximo por canal es < 0.5/255, por debajo del umbral
+   perceptible, de modo que la conversión no altera ningún color existente.
+   Cada token conserva su hex original en el comentario como referencia.
+
+   Excepción documentada: las paradas #000 de los degradados de mask-image
+   permanecen literales en styles.css y cabinet.css. En una máscara solo
+   importa el canal alfa, no el matiz; tokenizarlas no aporta información y
+   añadiría una indirección engañosa. Ver docs/design-system.md §5.3.
+
+   Este archivo se importa dentro de la capa ke.tokens desde src/index.css.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. PALETA BASE · TEMA CLARO ─────────────────────────────────────── */
+:root {
+  --paper: oklch(97.28% 0.0095 93.57);                /* #f8f6ef · papel grabado · fondo general */
+  --paper-deep: oklch(93.69% 0.0165 91.56);           /* #eeeade · papel en profundidad · bandas y recessos */
+  --sheet: oklch(98.5% 0.0082 91.48);                 /* #fcfaf4 · hoja · tarjetas y superficies elevadas */
+  --ink: oklch(32.17% 0.014 136.66);                  /* #30352e · tinta verde · texto principal */
+  --muted: oklch(50.86% 0.0171 115.38);               /* #65675c · tinta atenuada · texto secundario */
+  --gold: oklch(58.8% 0.0844 83.1);                   /* #95783e · latón · solo texto ≥24px o iconografía */
+  --gold-dark: oklch(51.32% 0.0769 83.75);            /* #7c632f · latón fuerte · labels, eyebrows y captions */
+  --gold-light: oklch(78.36% 0.091 86.62);            /* #d2b573 · latón claro · exclusivamente decorativo */
+  --line: oklch(87.18% 0.022 95.31);                  /* #d9d5c5 · filete · separadores finos */
+  --line-strong: oklch(74.69% 0.0343 93.61);          /* #b4ad95 · filete marcado · bordes estructurales */
+  --forest: oklch(35.4% 0.0237 145.05);               /* #343f34 · bosque · bloques de tinta sólida */
+  --on-forest: oklch(97.84% 0.0148 94.2);             /* #fbf8ed · texto sobre bosque */
+  --rose: oklch(88.94% 0.0238 44.32);                 /* #e9d6ce · rosa empolvado · familia floral */
+  --sage: oklch(90.15% 0.0186 127.16);                /* #dbe1d4 · salvia · familia verde */
+  --amber: oklch(90.58% 0.0313 86.46);                /* #e9dfc9 · ámbar · familia ámbar/gourmand */
+  --wine: oklch(37.15% 0.08 10.4);                    /* #632c36 · vino · acento de temporada (sin variante oscura) */
+
+  /* Alias históricos. Se conservan para no romper el CSS existente. */
+  --bronze: var(--gold-dark);                         /* latón de degradado */
+  --gold-accessible: var(--gold-dark);                /* latón apto para texto pequeño */
+  --bg-paper: var(--paper);                           /* superficie general */
+  --bg-card: var(--sheet);                            /* superficie de tarjeta */
+}
+
+/* ── 2. PALETA BASE · TEMA OSCURO ────────────────────────────────────── */
+[data-theme="dark"] {
+  --paper: oklch(22.07% 0.0097 145.24);               /* #181c18 */
+  --paper-deep: oklch(26.39% 0.0169 137.88);          /* #21271f */
+  --sheet: oklch(25.72% 0.0132 140.45);               /* #20251f */
+  --ink: oklch(94.52% 0.0163 95.23);                  /* #f0ede1 */
+  --muted: oklch(79.68% 0.0194 110.15);               /* #bdbeb0 */
+  --gold: oklch(74.8% 0.0785 85.29);                  /* #c4aa73 */
+  --gold-dark: oklch(78.93% 0.0816 85.63);            /* #d2b77d */
+  --line: oklch(39.19% 0.0227 127.64);                /* #42483b */
+  --line-strong: oklch(53.56% 0.0332 124.48);         /* #69715c */
+  --forest: oklch(83.05% 0.0371 96.77);               /* #cec8ad */
+  --on-forest: oklch(27.66% 0.0153 141.16);           /* #242a23 */
+  --sage: oklch(36.26% 0.0305 141.36);                /* #354233 */
+  --rose: oklch(36.4% 0.0258 22.09);                  /* #4b3938 */
+  --amber: oklch(37.86% 0.028 84.44);                 /* #494131 */
+}
+
+/* ── 3. TEXTO SOBRE IMAGEN · campañas, dossiers y emplazamientos publicitarios ── */
+:root {
+  --on-image: oklch(96.7% 0.0164 91.55);              /* #f8f4e8 · tinta clara sobre fotografía */
+  --on-image-soft: oklch(93.44% 0.0181 89.36);        /* #eee9dc · cuerpo de texto sobre fotografía */
+  --on-image-label: oklch(87.4% 0.0599 87.98);        /* #e6d4a9 · tiny-label sobre fotografía */
+  --on-image-label-deep: oklch(84.13% 0.0696 87.86);  /* #dec997 · tiny-label del dossier heroico */
+  --on-image-soft-warm: oklch(89.76% 0.0398 86.06);   /* #e9dcc0 · cuerpo de texto del dossier heroico */
+  --on-image-credit: oklch(94.32% 0.0275 90.91);      /* #f3ecd8 · crédito de campaña */
+  --on-image-line: oklch(83% 0.0652 89.54);           /* #d8c697 · filete de enlace sobre fotografía */
+  --on-image-cta: oklch(97.6% 0.0164 91.55);          /* #fbf7eb · llamada a la acción publicitaria */
+  --on-image-cta-hover: oklch(100% 0 89.88);          /* #ffffff · llamada a la acción en hover */
+}
+
+/* ── 4. TEXTO SOBRE IMAGEN · valores atenuados del tema oscuro ────────────── */
+:root {
+  --on-image-night: oklch(95.5% 0.0165 91.55);        /* #f4f0e4 · tinta de campaña del catálogo, tema oscuro */
+  --on-image-soft-night: oklch(83.31% 0.0219 101.05); /* #cbc9b9 · cuerpo de campaña del catálogo, tema oscuro */
+  --on-image-credit-night: oklch(82.09% 0.0642 89.17); /* #d5c395 · crédito de campaña, tema oscuro */
+}
+
+/* ── 5. ESCAPARATE · escena, persianas y recorrido ────────────────────────── */
+:root {
+  --hero-scene-bg: oklch(93.9% 0.0189 83.06);         /* #f1eadd · fondo de la escena diurna */
+  --hero-button-bg: oklch(35.69% 0.0278 139);         /* #354032 · botón principal diurno */
+  --hero-button-ink: oklch(99.31% 0.012 96.42);       /* #fffdf4 · tinta del botón principal diurno */
+  --hero-button-bg-night: oklch(83.06% 0.0566 87.7);  /* #d7c69e · botón principal nocturno */
+  --hero-button-ink-night: oklch(26.88% 0.0222 142.29); /* #20291f · tinta del botón principal nocturno */
+  --shutter-slat: oklch(86% 0.0398 87.57);            /* #dcd0b4 · lama de la persiana diurna */
+  --shutter-slat-night: oklch(35.13% 0.0251 136.05);  /* #353e31 · lama de la persiana nocturna */
+  --scene-lens-line: oklch(65.79% 0.0487 96.4 / 0.2); /* #9a927033 · filete de la lente en apertura (veladura) */
+  --mist-gold: oklch(63.05% 0.082 77.51);             /* #a5834e · bruma aromática */
+  --journey-progress: oklch(97.2% 0.0427 94.07);      /* #fff6d6 · final del riel de progreso */
+  --journey-marker: oklch(97.53% 0.0363 93.34);       /* #fff7dc · marcador del recorrido */
+  --story-amber-frame: oklch(86.96% 0.0557 85.04);    /* #e5d2ab · marco de la historia ámbar */
+  --eyebrow-on-forest: oklch(83.02% 0.0486 87.02);    /* #d5c6a4 · eyebrow y etiqueta sobre bosque */
+  --product-reveal-ink: oklch(97.57% 0.0136 92.98);   /* #faf7ed · tinta de la revelación de producto */
+  --film-plate-ink: oklch(39.34% 0.0307 125.06);      /* #424937 · tinta de la placa cinematográfica */
+  --conveyor-line: oklch(71.47% 0.0699 88.29);        /* #b5a170 · riel del transportador de frascos */
+  --conveyor-vial-border: oklch(64% 0.0768 88.93);    /* #9f8a54 · borde del frasco en el transportador */
+  --conveyor-vial-glass: oklch(69.79% 0.0736 86.26);  /* #b29b68 · vidrio del frasco en el transportador */
+}
+
+/* ── 6. ORÁCULO · invitación y formulario ─────────────────────────────────── */
+:root {
+  --oracle-bg: oklch(36.48% 0.032 144.88);            /* #344334 · fondo de la invitación del oráculo */
+  --oracle-ink: oklch(95.21% 0.0226 101.35);          /* #f2f0df · tinta de la invitación */
+  --oracle-body: oklch(88.06% 0.0233 117.64);         /* #d6dac9 · cuerpo de texto del oráculo */
+  --oracle-field-line: oklch(83.79% 0.0368 114.04 / 0.529); /* #c9cdb287 · filete del campo (veladura) */
+  --oracle-placeholder: oklch(86.76% 0.0191 113.39);  /* #d3d5c7 · texto de relleno del campo */
+  --oracle-bg-navidad: oklch(35.18% 0.0563 8.51);     /* #542e35 · fondo del oráculo en temporada navideña */
+  --oracle-body-navidad: oklch(89.46% 0.0215 56.1);   /* #e8d9cf · cuerpo del oráculo en temporada navideña */
+}
+
+/* ── 7. PRELUDIO · cortina de apertura ────────────────────────────────────── */
+:root {
+  --prelude-bg: oklch(95.8% 0.0165 91.55);            /* #f5f1e5 · fondo del preludio */
+  --prelude-ink: oklch(35.61% 0.0285 141.1);          /* #344032 · tinta del preludio y del logotipo */
+  --prelude-monogram: oklch(59.61% 0.0824 87.35);     /* #947c42 · monograma del preludio */
+  --prelude-dismiss: oklch(52.25% 0.0432 90.71);      /* #73694d · control de cierre del preludio */
+}
+
+/* ── 8. CINTA AROMÁTICA · temas claro, oscuro y de invierno ───────────────── */
+:root {
+  --ribbon-bg: oklch(93.15% 0.016 102.84);            /* #eae9dd · fondo de la cinta */
+  --ribbon-ink: oklch(49% 0.0339 124.6);              /* #5c644f · tinta de la cinta */
+  --ribbon-line-top: oklch(78.89% 0.032 115.15 / 0.341); /* #b9bda657 · filete superior (veladura) */
+  --ribbon-line-bottom: oklch(76.75% 0.0243 120.32 / 0.408); /* #b1b6a568 · filete inferior (veladura) */
+  --ribbon-dot: oklch(65.45% 0.0554 96.67);           /* #9a916a · rombo del grupo de cintas */
+  --ribbon-bg-night: oklch(28.6% 0.0211 139.43);      /* #252d23 · fondo de la cinta, tema oscuro */
+  --ribbon-ink-night: oklch(82.43% 0.0354 103.54);    /* #c9c7ad · tinta de la cinta, tema oscuro */
+  --ribbon-line-night: oklch(41.7% 0.0303 132.52);    /* #46503f · filete de la cinta, tema oscuro */
+  --winter-ribbon-bg: oklch(36.17% 0.0619 8.43);      /* #592f37 · fondo de la cinta invernal */
+  --winter-ribbon-ink: oklch(92.61% 0.0256 78.91);    /* #f0e5d4 · tinta de la cinta invernal */
+  --winter-ribbon-line: oklch(46.09% 0.0644 14.37);   /* #78494d · filete de la cinta invernal */
+  --winter-ribbon-dot: oklch(80.99% 0.0763 83.03);    /* #d9bd88 · rombo de la cinta invernal */
+  --winter-shutter-slat: oklch(43.79% 0.0629 9.9);    /* #70434a · lama invernal */
+  --winter-hero-button-bg: oklch(36.28% 0.0519 5.15); /* #55323a · botón principal invernal */
+}
+
+/* ── 9. PLACA Y GRABADO · veladuras, sombras y filtros ────────────────────── */
+:root {
+  --plate-wash-lit: oklch(97.62% 0.0192 90.54 / 0.565); /* #fcf7e990 · veladura encendida de la placa */
+  --plate-wash-matte: oklch(93.68% 0.0199 103.68 / 0.137); /* #ecebdc23 · veladura mate de la placa */
+  --plate-wash-soft: oklch(94.57% 0.0219 92.51 / 0.667); /* #f2edddaa · veladura suave de la placa */
+  --plate-wash-deep: oklch(88.59% 0.0285 98.1 / 0.69); /* #dedac5b0 · veladura profunda de la placa */
+  --plate-folio-line: oklch(59.16% 0.0346 119.35 / 0.478); /* #7b816a7a · filete del folio de la placa */
+  --plate-bottle-shadow: oklch(25.4% 0.027 142.63 / 0.196); /* #1b261a32 · sombra filtrada del frasco */
+  --detail-bottle-shadow: oklch(30.28% 0.0296 135.36 / 0.141); /* #28322324 · sombra filtrada del frasco en detalle */
+}
+
+/* ── 10. GABINETE · medallones y ranuras de nota ───────────────────────────── */
+:root {
+  --medallion-brass: oklch(54.61% 0.09 79.81);        /* #8c6a2c · latón del medallón de nota */
+  --medallion-brass-lit: oklch(83.39% 0.0605 87.97);  /* #d9c79c · latón encendido del medallón */
+  --note-slot-tint: oklch(93.97% 0.026 92.4);         /* #f1ebd8 · tinte de la ranura fotográfica */
+  --note-slot-tint-deep: oklch(89.45% 0.0332 91.69);  /* #e4dcc4 · tinte profundo de la ranura */
+  --note-slot-ink: oklch(37.46% 0.0237 120.51);       /* #3f4335 · tinta botánica de la ranura */
+}
+
+/* ── 11. COLECCIONES Y RIEL DE PROGRESO ────────────────────────────────────── */
+:root {
+  --knob-diamond: oklch(97.93% 0.0273 90.9);          /* #fff8e4 · interior del diamante del tirador */
+  --gem-core: oklch(97.88% 0.0297 92.31);             /* #fff8e2 · núcleo de la gema del riel */
+  --rail-track-night: oklch(21.6% 0.0114 139.43);     /* #171b16 · pista del riel, tema oscuro */
+  --rail-track-edge-night: oklch(31.13% 0.0185 138.75); /* #2c332a · borde de la pista, tema oscuro */
+  --rail-thumb-night-deep: oklch(51.32% 0.0769 83.75); /* #7c632f · latón profundo del pulgar, tema oscuro */
+  --rail-thumb-night-mid: oklch(74.8% 0.0785 85.29);  /* #c4aa73 · latón medio del pulgar, tema oscuro */
+  --rail-thumb-night-lit: oklch(58.8% 0.0844 83.1);   /* #95783e · latón encendido del pulgar, tema oscuro */
+}
+
+/* ── 12. CONTROLES · botones, selección, diálogos y favoritos ──────────────── */
+:root {
+  --selection-bg: oklch(81.92% 0.042 105.77);         /* #c7c6a7 · fondo de la selección de texto */
+  --selection-ink: oklch(27.03% 0.0222 134.25);       /* #22291e · tinta de la selección de texto */
+  --button-sheen: oklch(94.72% 0.0499 99.86 / 0.137); /* #f5efc923 · brillo del botón primario (veladura) */
+  --button-ivory-bg: oklch(93.4% 0.0227 101.36);      /* #ecead9 · fondo del botón marfil */
+  --button-ivory-ink: oklch(35.47% 0.032 139.8);      /* #334030 · tinta del botón marfil */
+  --dialog-shadow: oklch(23.11% 0.023 142.22 / 0.251); /* #17201640 · sombra elevada del diálogo */
+  --dialog-backdrop: oklch(24.04% 0.0134 140.45 / 0.761); /* #1c211bc2 · velo del diálogo */
+  --toast-shadow: oklch(21.69% 0.0141 163.3 / 0.102); /* #141c181a · sombra del aviso de la bolsa */
+  --favorite-active: oklch(49.12% 0.0744 20.09);      /* #864f4f · corazón activo de favoritos */
+}
+
+/* ── 13. PALETA DERIVADA · ESCENAS DEL ESCAPARATE ───────────────── */
+:root {
+  --scene-day-ink: oklch(34.5% 0.0216 137.15);        /* #343c31 */
+  --scene-day-body: oklch(48.95% 0.0205 117.72);      /* #5f6255 */
+  --scene-day-gold: oklch(54.19% 0.0683 84.15);       /* #826c3f */
+  --scene-day-bg: oklch(95% 0.0197 87.51);            /* #f4eee0 */
+  --scene-night-ink: oklch(95.8% 0.0246 91.61);       /* #f7f1df */
+  --scene-night-body: oklch(85.22% 0.0271 106.96);    /* #d0d0bc */
+  --scene-night-gold: oklch(80.67% 0.0663 84.37);     /* #d4bd8f */
+  --scene-night-bg: oklch(26.62% 0.0185 145.03);      /* #202820 */
+}
+
+/* ── 14. PALETA DERIVADA · TONO DEL PERFUME ──────────────────────────── */
+:root {
+  --tone-el-bg: oklch(90.46% 0.0186 127.16);          /* #dce2d5 */
+  --tone-el-ink: oklch(39.27% 0.0388 139.44);         /* #3b4b37 */
+  --tone-ella-bg: oklch(90.99% 0.0227 45.59);         /* #efddd5 */
+  --tone-ella-ink: oklch(41.79% 0.0496 26.58);        /* #65423e */
+  --tone-unisex-bg: oklch(91.6% 0.0344 84.59);        /* #eee2ca */
+  --tone-unisex-ink: oklch(44.61% 0.0471 77.21);      /* #635136 */
+}
+
+/* ── 15. PALETA DERIVADA · FAMILIAS BOTÁNICAS DE NOTAS ─────────────── */
+:root {
+  /* Cítricos */
+  --note-citrus-tint: oklch(93.94% 0.0477 98.12);     /* #f3ecc8 */
+  --note-citrus-accent: oklch(64.71% 0.1116 92.68);   /* #a68c32 */
+  --note-citrus-ink: oklch(39.36% 0.0602 97.1);       /* #4f461d */
+  /* Florales */
+  --note-floral-tint: oklch(91.54% 0.0212 24.8);      /* #f1dedc */
+  --note-floral-accent: oklch(56.06% 0.0756 15.29);   /* #9c6266 */
+  --note-floral-ink: oklch(37.31% 0.055 13.27);       /* #5a3438 */
+  /* Maderas */
+  --note-wood-tint: oklch(89.37% 0.022 83.26);        /* #e3dbcc */
+  --note-wood-accent: oklch(51.47% 0.0529 73.59);     /* #7a6345 */
+  --note-wood-ink: oklch(35.08% 0.0352 73.26);        /* #463826 */
+  /* Ambarados */
+  --note-amber-tint: oklch(89.41% 0.0494 79.13);      /* #eed9b8 */
+  --note-amber-accent: oklch(58% 0.1068 70.39);       /* #a26e28 */
+  --note-amber-ink: oklch(37.55% 0.0672 69.26);       /* #583a14 */
+  /* Especiados */
+  --note-spice-tint: oklch(89.15% 0.0312 51.49);      /* #edd6c9 */
+  --note-spice-accent: oklch(50.64% 0.102 41.37);     /* #954f34 */
+  --note-spice-ink: oklch(33.75% 0.0672 40.13);       /* #542a1b */
+  /* Gourmand */
+  --note-gourmand-tint: oklch(92.62% 0.0336 81.98);   /* #f2e5ce */
+  --note-gourmand-accent: oklch(58% 0.0895 77.05);    /* #987338 */
+  --note-gourmand-ink: oklch(36.58% 0.0532 78.08);    /* #4e3b1c */
+  /* Frutales */
+  --note-fruit-tint: oklch(91.5% 0.0291 60.75);       /* #f2dfd0 */
+  --note-fruit-accent: oklch(57.19% 0.1004 46.63);    /* #a86442 */
+  --note-fruit-ink: oklch(36.64% 0.0665 47.52);       /* #5b331e */
+  /* Verdes */
+  --note-green-tint: oklch(91.42% 0.0211 134.09);     /* #dde6d8 */
+  --note-green-accent: oklch(52.17% 0.0603 138.43);   /* #587250 */
+  --note-green-ink: oklch(35.29% 0.0438 139.95);      /* #2f412b */
+  /* Almizcles */
+  --note-musk-tint: oklch(92.81% 0.0112 89.73);       /* #eae7df */
+  --note-musk-accent: oklch(57.52% 0.0228 94.69);     /* #7d796a */
+  --note-musk-ink: oklch(35.55% 0.0137 95.44);        /* #3e3c34 */
+}
+
+/* ── 16. COLORES DE VELADURA, SOMBRA Y NEUTROS ABSOLUTOS ───────── */
+/* Cada token aporta solo el matiz. El alfa se declara en el punto de uso con
+   color-mix(in srgb, var(--token) N%, transparent), que es exacto frente al
+   rgba() histórico y ya se emplea en el resto del proyecto. */
+:root {
+  --veil-campaign: oklch(23% 0.0154 149.11);          /* #181f19 · veladura générica de campaña */
+  --veil-top-side: oklch(23.52% 0.0251 68.79);        /* #261c11 · veladura del díptico superior lateral */
+  --veil-mid-portrait: oklch(25.61% 0.0205 150.73);   /* #1c261e · veladura del intermedio vertical */
+  --veil-compact: oklch(22.66% 0.0145 145.08);        /* #181e18 · veladura del emplazamiento compacto */
+  --veil-catalog-mid: oklch(25.92% 0.0324 69.59);     /* #2e2112 · veladura de la banda central del catálogo */
+  --veil-story-amber: oklch(27.26% 0.0342 69.3);      /* #322414 · veladura de la historia ámbar */
+  --veil-story-dawn: oklch(30.23% 0.0255 147.13);     /* #263227 · veladura de la historia del alba */
+  --veil-deep: oklch(24.57% 0.0175 148.51);           /* #1b231c · veladura profunda (dossier y catálogo nocturno) */
+  --veil-campaign-night: oklch(19.29% 0.0126 145.07); /* #111611 · veladura de campaña, tema oscuro */
+  --veil-catalog-night: oklch(22.37% 0.0121 145.16);  /* #181d18 · veladura del catálogo, tema oscuro */
+  --shadow-credit: oklch(20.55% 0.0156 136.78);       /* #141912 · sombra del crédito de campaña */
+  --ink-shade: oklch(22.63% 0.016 141.12);            /* #181e17 · tinta en sombra (texto y lavado de boleto) */
+  --shadow-inset: oklch(22.73% 0.0152 136.74);        /* #191e17 · sombra del texto del dossier encastrado */
+  --filigree: oklch(90.6% 0.0553 93.65);              /* #ece0b7 · filigrana y filete de llamada sobre imagen */
+  --shadow-body: oklch(25.98% 0.017 137.88);          /* #20261e · sombra de corpo (boletos y tiradores) */
+  --gauge-shadow: oklch(25.14% 0.0171 137.89);        /* #1e241c · sombra del calibre del riel */
+  --gauge-dial-shadow: oklch(24.3% 0.0173 137.89);    /* #1c221a · sombra de la esfera del calibre */
+  --medallion-halo: oklch(67.77% 0.1245 87.53);       /* #b8922a · halo del medallón */
+  --medallion-hi: oklch(97.6% 0.0123 91.52);          /* #faf7ee · luz interna del medallón */
+  --medallion-shadow: oklch(20.25% 0.0132 135.17);    /* #141812 · sombra del medallón */
+  --white: oklch(100% 0 89.88);                       /* #ffffff · blanco puro (brillos, vidrio y gema) */
+  --black: oklch(0% 0 0);                             /* #000000 · negro puro (pista del riel y progreso) */
+}

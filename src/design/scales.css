@@ -1,0 +1,116 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — CAPA DE ESCALAS
+   Tipografía, movimiento, espacio, contenedores y profundidad.
+
+   Los valores marcados «trasladado» provienen VERBATIM del :root histórico de
+   styles.css: se mueven de archivo, no cambian de valor. Las escalas nuevas
+   (espacio 4/8, tipografía en rem, profundidad y contenedores) son ADITIVAS:
+   definen el contrato que adoptarán las fases 3 y 4, y por sí solas no alteran
+   ninguna regla existente.
+
+   Este archivo se importa dentro de la capa ke.scales desde src/index.css.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. TIPOGRAFÍA · familias ────────────────────────────────────────── */
+:root {
+  --serif: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, serif;
+  --sans: Jost, "Jost Fallback", Arial, sans-serif;
+  --label: "Tenor Sans", "Tenor Sans Fallback", Arial, sans-serif;
+  --font-display: var(--serif);
+}
+
+/* ── 2. TIPOGRAFÍA · escala (nueva, aditiva) ───────────────────────────
+   Prefijo --step- a propósito: Tailwind v4 reserva el namespace --text-* y
+   --radius-*, así que usarlos aquí crearía una referencia circular al
+   exponerlos en @theme. Ver src/index.css. */
+:root {
+  --step-micro: 0.6875rem;                      /* 11px · notas al pie y sellos */
+  --step-caption: 0.75rem;                      /* 12px · créditos y etiquetas técnicas */
+  --step-label: 0.8125rem;                      /* 13px · eyebrows y rótulos */
+  --step-small: 0.9375rem;                      /* 15px · texto auxiliar */
+  --step-body: 1rem;                            /* 16px · cuerpo de texto (mínimo en móvil) */
+  --step-lead: 1.125rem;                        /* 18px · entradilla */
+  --step-title-sm: 1.5rem;                      /* 24px · título menor */
+  --step-title: 2rem;                           /* 32px · título de sección */
+  --step-display-sm: 2.75rem;                   /* 44px · display menor */
+  --step-display: clamp(2.75rem, 5.2vw, 4.75rem); /* display editorial fluido */
+  --leading-tight: 1.05;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  --tracking-label: 0.16em;
+  --tracking-display: -0.035em;
+}
+
+/* ── 3. MOVIMIENTO · curvas (trasladado) ─────────────────────────────── */
+:root {
+  --ease: cubic-bezier(0.22, 0.68, 0.15, 1);
+  --cinema: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Duraciones (nuevas, aditivas). */
+  --dur-instant: 120ms;
+  --dur-fast: 230ms;
+  --dur-base: 350ms;
+  --dur-slow: 850ms;
+  --dur-cinema: 1200ms;
+}
+
+/* ── 4. ESPACIO ─────────────────────────────────────────────────────── */
+:root {
+  /* Trasladado. */
+  --gutter: clamp(24px, 5.15vw, 96px);
+  --header-h: 78px;
+  /* Retícula estricta de 4px (nueva, aditiva). Prohíbe valores como 13px,
+     27px o 41px en el código que la adopte a partir de la fase 3. */
+  --space-1: 4px;         /* 4px */
+  --space-2: 8px;         /* 8px */
+  --space-3: 12px;        /* 12px */
+  --space-4: 16px;        /* 16px */
+  --space-5: 24px;        /* 24px */
+  --space-6: 32px;        /* 32px */
+  --space-7: 40px;        /* 40px */
+  --space-8: 48px;        /* 48px */
+  --space-9: 64px;        /* 64px */
+  --space-10: 80px;       /* 80px */
+  --space-11: 96px;       /* 96px */
+  --space-12: 128px;      /* 128px */
+}
+
+/* ── 5. CONTENEDORES (nuevo, aditivo) ───────────────────────────────── */
+:root {
+  --measure-page: 1510px;       /* ancho de página (.page-width) */
+  --measure-stage: 1570px;      /* ancho del escenario de catálogo */
+  --measure-header: 1820px;     /* ancho de la cabecera editorial */
+  --measure-prose: 1100px;      /* ancho de lectura */
+}
+
+/* ── 6. PROFUNDIDAD (nuevo, aditivo) ────────────────────────────────── */
+:root {
+  --z-bg-deep: -3;        /* fondo más profundo: planos de escena, viñetas */
+  --z-bg-mid: -2;         /* fondo intermedio: scrims y lavados */
+  --z-bg: -1;             /* fondo inmediato: polvo, grabados, ::before */
+  --z-flat: 0;            /* flujo normal */
+  --z-raised: 1;          /* elevado un paso sobre el flujo */
+  --z-overlay: 2;         /* superposición local: velos, favoritos, obturadores */
+  --z-content: 3;         /* contenido sobre adornos: divisores, ::after de ficha */
+  --z-lift: 4;            /* realce: créditos, hover de ficha, progreso de viaje */
+  --z-focus: 5;           /* foco visible y cabecera de diálogo, sobre todo lo local */
+  --z-header: 30;         /* cabecera adherida */
+  --z-rail: 38;           /* riel de progreso de lectura, sobre la cabecera */
+  --z-grain: 40;          /* grano global (body:after), sobre el riel */
+  --z-toast: 60;          /* aviso transitorio de carrito */
+  --z-prelude: 80;        /* preludio de entrada */
+  --z-skip: 100;          /* enlace de salto de contenido */
+  --z-veil: 950;          /* velo de escena (transición entre actos) */
+  --z-cursor: 999;        /* cursor de atelier, por encima de todo */
+}
+
+/* ── 7. RADIOS Y ANILLO DE FOCO (nuevo, aditivo) ────────────────────── */
+:root {
+  --corner-none: 0;
+  --corner-hair: 1px;
+  --corner-soft: 2px;
+  --corner-pill: 999px;
+  --focus-ring-w: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring: var(--gold-dark);
+}
+

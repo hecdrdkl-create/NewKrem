@@ -223,17 +223,48 @@ export const AD_PLACEMENTS: Record<
   },
 };
 
+/** Ruta pública de un recorte de campaña en el formato pedido. */
+function campaignUrl(v: CampaignVariant, w: number, ext: "webp" | "avif"): string {
+  return `/campaign/${v.base}-${w}.${ext}`;
+}
+
 /** Construye el srcset con anchos reales, en formato WebP. */
 export function campaignSrcSet(v: CampaignVariant): string {
   return v.widths
-    .map((w) => `/campaign/${v.base}-${w}.webp ${w}w`)
+    .map((w) => `${campaignUrl(v, w, "webp")} ${w}w`)
     .join(", ");
+}
+
+/**
+ * Construye el srcset con anchos reales, en formato AVIF.
+ *
+ * Hermano exacto de `campaignSrcSet`: mismos anchos, mismo orden, solo cambia
+ * la extensión. Existe un AVIF por cada WebP (los genera
+ * `scripts/optimize-images.mjs`), así que ambos srcset describen el mismo
+ * conjunto de recortes y el navegador elige por soporte con `<picture>`.
+ */
+export function campaignSrcSetAvif(v: CampaignVariant): string {
+  return v.widths
+    .map((w) => `${campaignUrl(v, w, "avif")} ${w}w`)
+    .join(", ");
+}
+
+/**
+ * Ancho de reserva (el segundo de la lista, de peso medio). Toda variante
+ * declara al menos dos anchos —comprobado contra el disco—; la guarda existe
+ * solo para que el tipo no dependa de ese supuesto.
+ */
+function anchoDeReserva(v: CampaignVariant): number {
+  const w = v.widths[Math.min(v.widths.length - 1, 1)];
+  if (w === undefined) {
+    throw new Error(`la variante ${v.base} no declara anchos`);
+  }
+  return w;
 }
 
 /** Imagen de reserva de peso medio para navegadores sin srcset. */
 export function campaignFallback(v: CampaignVariant): string {
-  const w = v.widths[Math.min(v.widths.length - 1, 1)];
-  return `/campaign/${v.base}-${w}.webp`;
+  return campaignUrl(v, anchoDeReserva(v), "webp");
 }
 
 /** Prioriza el formato pedido y cae en otro recorte disponible si no existe. */

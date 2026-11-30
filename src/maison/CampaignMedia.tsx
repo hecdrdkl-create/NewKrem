@@ -9,19 +9,22 @@ import {
   CAMPAIGNS,
   campaignFallback,
   campaignSrcSet,
+  campaignSrcSetAvif,
   pickCampaignVariant,
   type AdPlacement,
   type CampaignKey,
   type CampaignVariantName,
 } from "../data/campaigns";
+import { lqipBackground } from "../utils/imagePlaceholder";
 import type { Maison } from "./store";
-import { Eyebrow, Icon } from "./UI";
+import { Eyebrow } from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
 
 interface CampaignImageProps {
   campaign: CampaignKey;
   variant?: CampaignVariantName;
   /** Recorte alternativo para pantallas estrechas. `null` desactiva el art-direction. */
-  mobileVariant?: CampaignVariantName | null;
+  mobileVariant?: CampaignVariantName | null | undefined;
   sizes?: string;
   mobileSizes?: string;
   className?: string;
@@ -91,7 +94,10 @@ function useCampaignParallax(active: boolean) {
       if (!raf) raf = requestAnimationFrame(update);
     };
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[0];
+        // IntersectionObserver siempre entrega al menos una entrada.
+        if (!entry) return;
         visible = entry.isIntersecting;
         if (visible) schedule();
       },
@@ -143,6 +149,10 @@ export function CampaignImage({
   const ratioMobile = mobile
     ? `${mobile.variant.width}/${mobile.variant.height}`
     : `${desktop.variant.width}/${desktop.variant.height}`;
+  // Reserva borrosa (blur-up): se pinta como fondo del <img>, por detrás de su
+  // contenido, de modo que desaparece sola en cuanto llega el archivo real. No
+  // añade nodos al DOM ni toca el `aspect-ratio`, que ya fija el marco.
+  const placeholder = lqipBackground(campaignFallback(desktop.variant));
 
   return (
     <div
@@ -158,13 +168,31 @@ export function CampaignImage({
     >
       <picture className="campaign-picture">
         {mobile && chosenMobile !== desktop.name && (
-          <source
-            media="(max-width: 700px)"
-            type="image/webp"
-            srcSet={campaignSrcSet(mobile.variant)}
-            sizes={mobileSizes}
-          />
+          <>
+            <source
+              media="(max-width: 700px)"
+              type="image/avif"
+              srcSet={campaignSrcSetAvif(mobile.variant)}
+              sizes={mobileSizes}
+            />
+            <source
+              media="(max-width: 700px)"
+              type="image/webp"
+              srcSet={campaignSrcSet(mobile.variant)}
+              sizes={mobileSizes}
+            />
+          </>
         )}
+        {/* AVIF de escritorio delante del <img>: es el mismo encuadre con un
+            43% menos de peso. Un navegador que no sepa decodificarlo descarta
+            este <source> por su `type` y cae en el srcSet WebP del <img>, así
+            que el orden no puede romperse: móvil primero (con `media`), AVIF
+            después, WebP como reserva en el propio <img>. */}
+        <source
+          type="image/avif"
+          srcSet={campaignSrcSetAvif(desktop.variant)}
+          sizes={sizes}
+        />
         <img
           className="campaign-image"
           src={campaignFallback(desktop.variant)}
@@ -177,6 +205,7 @@ export function CampaignImage({
           decoding={priority ? "sync" : "async"}
           fetchPriority={priority ? "high" : "auto"}
           draggable="false"
+          style={placeholder}
         />
       </picture>
       <div className="campaign-veil" aria-hidden="true" />
@@ -347,7 +376,7 @@ export function CatalogCampaign({ shop }: { shop: Maison }) {
       >
         <div className="catalog-campaign-copy">
           <span className="tiny-label">
-            Plancha de vitrina · 24 esencias · 50 ml y 100 ml
+            Plancha de vitrina · 500 esencias · 50 ml y 100 ml
           </span>
           <h3>
             Una colección para <em>leer despacio</em>

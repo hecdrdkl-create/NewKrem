@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
+import { lqipBackground } from "../utils/imagePlaceholder";
 import type { Maison } from "./store";
-import { Eyebrow, Icon, Wordmark, two } from "./UI";
+import { Eyebrow, Wordmark, two } from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
 
 export function changeLight(shop: Maison) {
   const switchTheme = () =>
@@ -220,9 +222,10 @@ function Dust({ snow }: { snow: boolean }) {
       });
       raf = requestAnimationFrame(draw);
     };
-    const visible = new IntersectionObserver(([e]) => {
+    const visible = new IntersectionObserver((entries) => {
+      const e = entries[0];
       cancelAnimationFrame(raf);
-      if (e.isIntersecting) {
+      if (e?.isIntersecting) {
         last = performance.now();
         raf = requestAnimationFrame(draw);
       }
@@ -290,6 +293,9 @@ export function Hero({ shop }: { shop: Maison }) {
       cancelAnimationFrame(raf);
     };
   }, []);
+  // `scene` se acota a 0..2 con `% 3` y SCENES tiene tres entradas, así que la
+  // rama es inalcanzable. Va después de todos los hooks para no alterar su orden.
+  if (!current) return null;
   return (
     <>
       <section
@@ -298,14 +304,19 @@ export function Hero({ shop }: { shop: Maison }) {
         className={`hero-scene ${night ? "night-scene" : ""} ${shop.christmas ? "winter-scene" : ""}`}
         aria-label="La Maison, teatro de perfumería"
         onTouchStart={(e) => {
-          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          const t = e.touches[0];
+          // Un touchstart siempre trae al menos un punto; la guarda es de tipos.
+          if (!t) return;
+          touch.current = { x: t.clientX, y: t.clientY };
         }}
         onTouchEnd={(e) => {
-          const delta = touch.current.x - e.changedTouches[0].clientX;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const delta = touch.current.x - t.clientX;
           if (
             Math.abs(delta) > 80 &&
             Math.abs(delta) >
-              Math.abs(touch.current.y - e.changedTouches[0].clientY) * 1.5
+              Math.abs(touch.current.y - t.clientY) * 1.5
           ) {
             setPlaying(false);
             step((scene + (delta > 0 ? 1 : 2)) % 3);
@@ -320,16 +331,28 @@ export function Hero({ shop }: { shop: Maison }) {
                 key={s.art}
                 className={`scene-picture ${scene === i ? "on-stage" : ""}`}
               >
+                {/* Orden deliberado: móvil antes que escritorio (los `media`
+                    se evalúan de arriba abajo) y AVIF antes que WebP (los
+                    `type` que el navegador no decodifica se descartan solos).
+                    El WebP de escritorio no lleva <source>: ya está en el
+                    srcSet del <img>, que actúa como reserva universal. */}
+                <source
+                  media="(max-width: 700px)"
+                  type="image/avif"
+                  srcSet={`/art/${art}-mobile.avif`}
+                />
                 <source
                   media="(max-width: 700px)"
                   srcSet={`/art/${art}-mobile.webp`}
                 />
+                <source type="image/avif" srcSet={`/art/${art}.avif`} />
                 <img
                   src={`/art/${art}.webp`}
                   alt=""
                   fetchPriority={i === 0 ? "high" : "low"}
                   loading={i === 0 ? "eager" : "lazy"}
                   draggable="false"
+                  style={lqipBackground(`/art/${art}.webp`)}
                 />
               </picture>
             );

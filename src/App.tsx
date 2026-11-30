@@ -23,7 +23,10 @@ import {
   Magnetic,
   SceneVeil,
 } from "./maison/Motion";
-import { Eyebrow, Icon, Modal, Wordmark, goTo, useReveals } from "./maison/UI";
+import { Eyebrow, Wordmark, goTo } from "./components/ui/primitives";
+import { Icon } from "./components/ui/icons";
+import { Modal, useReveals } from "./maison/UI";
+import { useChoreography } from "./maison/Choreography";
 import { useMaison, type Maison } from "./maison/store";
 
 function Prelude() {
@@ -135,6 +138,7 @@ function Footer({ shop }: { shop: Maison }) {
 export default function App() {
   const shop = useMaison();
   useReveals();
+  useChoreography();
   return (
     <>
       <a href="#contenido" className="skip-link">
@@ -211,12 +215,12 @@ export default function App() {
               La <em>Maison</em>
             </h2>
             <nav aria-label="Navegación móvil">
-              {[
+              {([
                 ["inicio", "La Maison"],
                 ["colecciones", "Colecciones"],
                 ["galeria", "Galería olfativa"],
                 ["vitrina", "La vitrina"],
-              ].map(([id, text]) => (
+              ] as const).map(([id, text]) => (
                 <button
                   key={id}
                   onClick={() => {

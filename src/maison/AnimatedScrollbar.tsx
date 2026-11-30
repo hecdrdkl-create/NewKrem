@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Icon } from "./UI";
+import { Icon } from "../components/ui/icons";
 
 interface ChapterWaypoint {
   id: string;
@@ -18,15 +18,24 @@ const CHAPTERS: ChapterWaypoint[] = [
   { id: "colecciones", roman: "II", name: "Colecciones", subtitle: "Tres Palcos" },
   { id: "galeria", roman: "III", name: "Cuaderno", subtitle: "Galería de Escenas" },
   { id: "oraculo", roman: "IV", name: "El Oráculo", subtitle: "Consejero de Autor" },
-  { id: "vitrina", roman: "V", name: "La Vitrina", subtitle: "24 Esencias" },
+  { id: "vitrina", roman: "V", name: "La Vitrina", subtitle: "500 Esencias" },
   { id: "campanas", roman: "VI", name: "Campañas", subtitle: "Álbum de Atelier" },
 ];
+
+/**
+ * Primer acto del riel. `CHAPTERS` es una constante de seis entradas, así que
+ * siempre existe; la guarda es solo para que el tipo no dependa de eso.
+ */
+const FIRST_CHAPTER: ChapterWaypoint = (() => {
+  const [first] = CHAPTERS;
+  if (!first) throw new Error("CHAPTERS no puede estar vacío");
+  return first;
+})();
 
 export function AnimatedScrollbar() {
   const [progress, setProgress] = useState(0);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollTimer = useRef<number>(0);
@@ -70,39 +79,11 @@ export function AnimatedScrollbar() {
     };
   }, [handleScroll]);
 
-  // Arrastre interactivo de la barra vertical
-  const scrubToRatio = useCallback((ratio: number) => {
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const targetY = Math.max(0, Math.min(max, ratio * max));
-    window.scrollTo({
-      top: targetY,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "auto",
-    });
-  }, []);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!trackRef.current) return;
-    setIsDragging(true);
-    const rect = trackRef.current.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    scrubToRatio(ratio);
-
-    const onPointerMove = (moveEvent: PointerEvent) => {
-      const r = trackRef.current?.getBoundingClientRect();
-      if (!r) return;
-      const nextRatio = Math.max(0, Math.min(1, (moveEvent.clientY - r.top) / r.height));
-      scrubToRatio(nextRatio);
-    };
-
-    const onPointerUp = () => {
-      setIsDragging(false);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-    };
-
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-  };
+  // Fase 4: el riel ya no se arrastra. Arrastrarlo lo convertía en una segunda
+  // barra de desplazamiento conviviendo con la nativa, y la regla de la casa es
+  // un solo sistema: la nativa desplaza, este riel PROGRESA (marca posición,
+  // acto y porcentaje) y navega por actos con pips y dial. Los checks siguen
+  // encontrando aquí su cursor y su cartela, que se mueven con el progreso.
 
   const jumpToChapter = (id: string) => {
     const el = document.getElementById(id);
@@ -120,9 +101,11 @@ export function AnimatedScrollbar() {
     });
   };
 
-  const currentChapter = CHAPTERS[activeChapterIndex] || CHAPTERS[0];
+  // `??` y `||` coinciden aquí: las entradas de CHAPTERS son objetos, siempre
+  // truthy, así que el resultado es el mismo que antes.
+  const currentChapter = CHAPTERS[activeChapterIndex] ?? FIRST_CHAPTER;
   const percentText = `${Math.round(progress * 100)}%`;
-  const isPillVisible = isHovered || isDragging || isScrolling;
+  const isPillVisible = isHovered || isScrolling;
 
   // Circunferencia para el dial circular inferior
   const dialRadius = 18;
@@ -131,18 +114,17 @@ export function AnimatedScrollbar() {
 
   return (
     <aside
-      className={`olfactory-scrollbar-gauge ${isDragging ? "is-dragging" : ""} ${isPillVisible ? "show-tooltip" : ""}`}
-      aria-label="Navegador y barra de desplazamiento del teatro"
+      className={`olfactory-scrollbar-gauge ${isPillVisible ? "show-tooltip" : ""}`}
+      aria-label="Riel de progreso y navegación por actos del teatro"
     >
-      {/* Guía vertical principal */}
+      {/* Guía vertical principal: progreso y actos, nunca arrastre */}
       <div
         className="gauge-track-wrapper"
         ref={trackRef}
-        onPointerDown={handlePointerDown}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         role="region"
-        aria-label="Calibre de navegación Le Rail Olfactif"
+        aria-label="Riel de progreso Le Rail Olfactif"
       >
         {/* Riel grabado con pátina dorada */}
         <div className="gauge-rail-line" aria-hidden="true" />

@@ -32,12 +32,12 @@ import { CampaignImage } from "./CampaignMedia";
 import type { Maison } from "./store";
 import {
   Eyebrow,
-  Icon,
-  Modal,
   categoryLabel,
   genderLabel,
   two,
-} from "./UI";
+} from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
+import { Modal } from "./UI";
 
 type TabId = "piramide" | "evolucion" | "caracter";
 
@@ -48,6 +48,21 @@ const TABS: Array<{ id: TabId; label: string }> = [
 ];
 
 const PHASES: OlfactivePhase[] = ["top", "heart", "base"];
+
+/**
+ * Fase siguiente en el ciclo Salida → Corazón → Fondo → Salida.
+ * Reproduce la aritmética original `(PHASES.indexOf(phase) + 1) % 3` sin
+ * cambiar de resultado: si la fase no estuviera en la lista, indexOf da -1 y
+ * el ciclo arranca en "top", igual que antes.
+ */
+function nextPhase(phase: OlfactivePhase): OlfactivePhase {
+  return PHASES[(PHASES.indexOf(phase) + 1) % 3] ?? "top";
+}
+
+/** Primera nota de un estrato; los estratos del catálogo nunca vienen vacíos. */
+function leadNote(notes: string[]): string {
+  return notes[0] ?? "";
+}
 
 const CAMPAIGN_BY_CATEGORY: Record<Perfume["category"], CampaignKey> = {
   disenador: "velvet",
@@ -76,7 +91,7 @@ function ScentStudy({
   onAdvance: () => void;
 }) {
   const current = PHASE_DETAILS[phase];
-  const next = PHASE_DETAILS[PHASES[(PHASES.indexOf(phase) + 1) % 3]];
+  const next = PHASE_DETAILS[nextPhase(phase)];
   return (
     <div className={`detail-art dossier-study tone-${p.gender}`}>
       <div
@@ -197,14 +212,14 @@ function AnimatedOlfactivePyramid({
     note: string;
     phase: OlfactivePhase;
   }>({
-    note: p.pyramid.top[0],
+    note: leadNote(p.pyramid.top),
     phase: "top",
   });
   const [touring, setTouring] = useState(false);
 
   useEffect(() => {
     setSelectedNote({
-      note: p.pyramid[activePhase][0],
+      note: leadNote(p.pyramid[activePhase]),
       phase: activePhase,
     });
   }, [p.id, activePhase, p.pyramid]);
@@ -217,7 +232,7 @@ function AnimatedOlfactivePyramid({
       return;
     }
     const timer = window.setInterval(() => {
-      const next = PHASES[(PHASES.indexOf(activePhase) + 1) % 3];
+      const next = nextPhase(activePhase);
       onChangePhase(next);
     }, 2600);
     return () => window.clearInterval(timer);
@@ -372,7 +387,7 @@ export function Product({ shop }: { shop: Maison }) {
     setPulse((v) => v + 1);
   };
   const advancePhase = () =>
-    choosePhase(PHASES[(PHASES.indexOf(phase) + 1) % 3]);
+    choosePhase(nextPhase(phase));
 
   const phaseNarrative =
     phase === "top"

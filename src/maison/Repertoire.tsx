@@ -14,7 +14,13 @@ import {
   type Perfume,
 } from "../data/catalog";
 import { PerfumeBottleSVG } from "../components/PerfumeBottleSVG";
-import { Eyebrow, Icon, categoryLabel, genderLabel, two } from "./UI";
+import {
+  Eyebrow,
+  categoryLabel,
+  genderLabel,
+  two,
+} from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
 import {
   CatalogCampaign,
   CatalogMidBanner,
@@ -22,6 +28,7 @@ import {
 } from "./CampaignMedia";
 import { getEditorial, intensityLabel } from "../data/editorial";
 import { OCCASIONS, SCENT_FAMILIES } from "../data/filters";
+import { lqipBackground } from "../utils/imagePlaceholder";
 import type { Maison } from "./store";
 
 const COLLECTIONS = [
@@ -316,7 +323,15 @@ export function Collections({ shop }: { shop: Maison }) {
   );
 }
 
-const FILMS = [PERFUMES[0], PERFUMES[1], PERFUMES[6]];
+/**
+ * Las tres escenas de la galería, en las mismas posiciones del catálogo que
+ * antes (0, 1 y 6). `PERFUMES` tiene 500 entradas, así que los tres índices
+ * existen siempre; el flatMap solo garantiza el tipo sin cambiar el contenido.
+ */
+const FILMS: Perfume[] = ([0, 1, 6] as const).flatMap((i) => {
+  const film = PERFUMES[i];
+  return film ? [film] : [];
+});
 const FILM_NAMES = [
   "Maderas al alba",
   "Un jardín de seda",
@@ -366,6 +381,10 @@ export function FilmGallery({ shop }: { shop: Maison }) {
     }
   };
   const p = FILMS[index];
+  // `index` se acota a 0..2 en el listener de scroll y FILMS tiene tres
+  // entradas, así que esta rama es inalcanzable. Queda después de todos los
+  // hooks para no alterar su orden de llamada.
+  if (!p) return null;
   return (
     <section
       id="galeria"
@@ -383,6 +402,7 @@ export function FilmGallery({ shop }: { shop: Maison }) {
                 alt=""
                 loading="lazy"
                 className={`plate-landscape ${i === index ? "active" : ""}`}
+                style={lqipBackground(`/art/${fr.gender}.webp`)}
               />
             ))}
             <div className="plate-wash" />

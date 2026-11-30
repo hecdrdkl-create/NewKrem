@@ -23,7 +23,9 @@ import {
 } from "../utils/oracleEngine";
 import { PerfumeBottleSVG } from "../components/PerfumeBottleSVG";
 import type { Maison } from "./store";
-import { Eyebrow, Icon, Modal, categoryLabel, two } from "./UI";
+import { Eyebrow, categoryLabel, two } from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
+import { Modal } from "./UI";
 
 function ResultRow({
   p,
@@ -65,7 +67,9 @@ function FacetGroup({
 }: {
   label: string;
   options: Array<[string, string]>;
-  value?: string;
+  // `| undefined` explícito: quien llama pasa el valor de una faceta que puede
+  // no estar activa. Con exactOptionalPropertyTypes hace falta declararlo.
+  value?: string | undefined;
   onPick: (v: string) => void;
 }) {
   return (
@@ -124,9 +128,13 @@ export function Search({ shop }: { shop: Maison }) {
   }, [deferred, facets]);
 
   const idle = deferred.length < 2 && !hasFacets;
-  const shown = idle
-    ? [PERFUMES[6], PERFUMES[4], PERFUMES[12]]
-    : filtered.slice(0, 20);
+  // Vitrina en reposo: las mismas tres posiciones del catálogo que antes
+  // (6, 4 y 12), en el mismo orden. El flatMap solo garantiza el tipo.
+  const idleSeeds: Perfume[] = ([6, 4, 12] as const).flatMap((i) => {
+    const seed = PERFUMES[i];
+    return seed ? [seed] : [];
+  });
+  const shown = idle ? idleSeeds : filtered.slice(0, 20);
 
   const openInCatalog = () =>
     shop.browse(facets.gender, facets.brand, {

@@ -1,7 +1,119 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — ENTRADA ÚNICA DE ESTILOS
+
+   Orden de carga y de precedencia:
+
+     1. tailwindcss          registra las capas theme, base, components, utilities
+     2. design/tokens.css    capa ke.tokens  → valores cromáticos crudos
+     3. design/scales.css    capa ke.scales  → tipografía, espacio, profundidad
+     4. resto del CSS        SIN capa        → reglas de componente
+
+   El CSS sin capa gana siempre a cualquier capa. Eso es deliberado y es lo que
+   permite que las reglas locales sigan definiendo sus propias custom properties
+   (--note-tint, --scene-ink, --elixir-a/-b) por encima de la capa de tokens,
+   mientras que los valores crudos quedan centralizados en src/design/.
+
+   Regla del proyecto: ningún archivo fuera de src/design/tokens.css declara un
+   color literal. La única excepción son las paradas negras de los degradados de
+   mask-image, donde solo interviene el canal alfa y el matiz es irrelevante
+   (docs/design-system.md §5.3).
+   ═══════════════════════════════════════════════════════════════════════ */
+
 @import "tailwindcss";
+
+@import "./design/tokens.css" layer(ke.tokens);
+@import "./design/scales.css" layer(ke.scales);
+
 @import "./styles.css";
 @import "./editorial.css";
 @import "./collections.css";
 @import "./scrollbar.css";
 @import "./motion.css";
 @import "./cabinet.css";
+
+/* ── Variante dark ────────────────────────────────────────────────────────
+   La app gobierna el tema con el atributo data-theme (conmutador manual +
+   temporada navideña), no con prefers-color-scheme. La variante se ancla a ese
+   atributo para que las utilidades dark: coincidan con el estado real, y cubre
+   tanto el elemento que lleva el atributo como sus descendientes. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Puente hacia Tailwind ────────────────────────────────────────────────
+   `inline` hace que cada utilidad resuelva directamente el token de Krem en
+   lugar de emitir una variable intermedia en :root. Dos consecuencias útiles:
+     · las utilidades siguen el tema claro/oscuro automáticamente, porque
+       --paper y compañía se redefinen bajo [data-theme="dark"];
+     · las entradas no utilizadas no cuestan bytes en el CSS final.
+   Hoy el proyecto no consume utilidades de Tailwind: esto deja la base lista
+   para las fases 3 y 4 sin alterar el render actual. */
+@theme inline {
+  /* Superficies y tinta */
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+
+  /* Latón. --color-gold queda reservado a texto ≥24px o iconografía;
+     para labels, eyebrows y captions debe usarse --color-gold-dark. */
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-gold-light: var(--gold-light);
+  --color-bronze: var(--bronze);
+
+  /* Filetes y bloques sólidos */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-forest: var(--forest);
+  --color-on-forest: var(--on-forest);
+
+  /* Familias cromáticas del catálogo */
+  --color-rose: var(--rose);
+  --color-sage: var(--sage);
+  --color-amber: var(--amber);
+  --color-wine: var(--wine);
+
+  /* Texto sobre fotografía */
+  --color-on-image: var(--on-image);
+  --color-on-image-soft: var(--on-image-soft);
+  --color-on-image-label: var(--on-image-label);
+  --color-on-image-credit: var(--on-image-credit);
+  --color-on-image-cta: var(--on-image-cta);
+
+  /* Bloques con identidad propia */
+  --color-oracle-bg: var(--oracle-bg);
+  --color-oracle-ink: var(--oracle-ink);
+  --color-oracle-body: var(--oracle-body);
+  --color-ribbon-bg: var(--ribbon-bg);
+  --color-ribbon-ink: var(--ribbon-ink);
+  --color-prelude-bg: var(--prelude-bg);
+  --color-prelude-ink: var(--prelude-ink);
+
+  /* Interacción */
+  --color-selection-bg: var(--selection-bg);
+  --color-selection-ink: var(--selection-ink);
+  --color-favorite-active: var(--favorite-active);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Tipografía: el trío Cormorant Garamond / Jost / Tenor Sans */
+  --font-display: var(--serif);
+  --font-sans: var(--sans);
+  --font-label: var(--label);
+
+  /* Escala tipográfica (los tokens viven en --step-* para no colisionar con
+     el namespace --text-* que Tailwind reserva). */
+  --text-micro: var(--step-micro);
+  --text-caption: var(--step-caption);
+  --text-label: var(--step-label);
+  --text-small: var(--step-small);
+  --text-body: var(--step-body);
+  --text-lead: var(--step-lead);
+  --text-title-sm: var(--step-title-sm);
+  --text-title: var(--step-title);
+  --text-display-sm: var(--step-display-sm);
+  --text-display: var(--step-display);
+
+  /* Movimiento */
+  --ease-brand: var(--ease);
+  --ease-cinema: var(--cinema);
+}

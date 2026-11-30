@@ -11,7 +11,9 @@ import {
   getPresentationInfo,
 } from "../utils/orderSummary";
 import type { Maison } from "./store";
-import { Eyebrow, Icon, Modal } from "./UI";
+import { Eyebrow } from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
+import { Modal } from "./UI";
 
 export function Bag({ shop }: { shop: Maison }) {
   const [summaryMode, setSummaryMode] = useState(false);

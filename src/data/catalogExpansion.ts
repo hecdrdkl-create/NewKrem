@@ -406,12 +406,32 @@ function mulberry32(seed: number) {
 }
 
 function buildAccords(accent: AccentProfile, rnd: () => number): Accord[] {
-  return accent.accordNames.map((name, i) => ({
-    name,
-    level: Math.round(72 + rnd() * 26 - i * 4),
-    color: accent.accordColors[i],
-  }));
+  return accent.accordNames.flatMap((name, i) => {
+    // El PRNG se consume una vez por acorde y en el mismo orden que antes de
+    // esta guarda, para no alterar la secuencia determinista del generador.
+    const level = Math.round(72 + rnd() * 26 - i * 4);
+    const color = accent.accordColors[i];
+    // `accordNames` y `accordColors` son tuplas de tres, así que el color
+    // siempre existe; la rama vacía es inalcanzable.
+    if (color === undefined) return [];
+    return [{ name, level, color }];
+  });
 }
+
+/** Numerales romanos para el sufijo de nombres repetidos (Fase 5). */
+const NUMERALES_ROMANOS = [
+  "",
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+  "X",
+] as const;
 
 /**
  * Expande el catálogo semilla hasta el número indicado de fragancias.
@@ -424,36 +444,68 @@ export function buildExpandedCatalog(
   const out: Perfume[] = [];
   const needed = Math.max(0, target - seed.length);
   let n = seed.length + 1;
+  // Contabilidad de nombres únicos (Fase 5): se arranca con los nombres de las
+  // firmadas para que ninguna generada los repita tampoco.
+  const nombresVistos = new Set(seed.map((p) => p.name));
+  const repeticiones = new Map<string, number>();
 
   for (let i = 0; i < needed; i++) {
     const rnd = mulberry32(i * 7919 + 13);
     const family = FAMILIES[i % FAMILIES.length];
-    const accent =
-      ACCENTS.find((a) => a.key === family.accent) ?? ACCENTS[0];
+    // FAMILIES, ACCENTS y DESCRIPTORS son constantes no vacías del módulo, así
+    // que todas las guardas de este bucle son inalcanzables. Están colocadas de
+    // modo que el orden de consumo del PRNG (descriptor → top → heart → base →
+    // acordes) no cambie, y por tanto el catálogo generado siga siendo idéntico.
+    if (!family) continue;
+    const accent = ACCENTS.find((a) => a.key === family.accent) ?? ACCENTS[0];
+    if (!accent) continue;
     const descriptor =
       DESCRIPTORS[(i * 3 + Math.floor(rnd() * DESCRIPTORS.length)) % DESCRIPTORS.length];
+    if (!descriptor) continue;
 
     const name = `${family.line} ${descriptor}`;
+    // Nombres únicos en el catálogo expandido (Fase 5): el generador combina
+    // líneas fijas con descriptores finitos y el par puede repetirse (48 de
+    // 500 medidos). Desde la segunda ocurrencia se añade un sufijo editorial
+    // con la tipografía de la maison («· II», «· III»). Es contabilidad pura:
+    // no consume PRNG ni altera orden, ids ni ningún otro campo, y el sufijo
+    // fluye también a la prosa que cita el nombre para que nada quede a medias.
+    const veces = repeticiones.get(name) ?? 0;
+    repeticiones.set(name, veces + 1);
+    const nombreUnico = nombresVistos.has(name)
+      ? `${name} · ${NUMERALES_ROMANOS[veces + 1] ?? String(veces + 1)}`
+      : name;
+    nombresVistos.add(nombreUnico);
     const top = accent.top[Math.floor(rnd() * accent.top.length)];
     const heart = accent.heart[Math.floor(rnd() * accent.heart.length)];
     const base = accent.base[Math.floor(rnd() * accent.base.length)];
+    if (!top || !heart || !base) continue;
+
+    // Segunda nota de cada estrato: la siguiente en el ciclo del perfil.
+    const topSecond =
+      accent.top[(accent.top.indexOf(top) + 1) % accent.top.length];
+    const heartSecond =
+      accent.heart[(accent.heart.indexOf(heart) + 1) % accent.heart.length];
+    const baseSecond =
+      accent.base[(accent.base.indexOf(base) + 1) % accent.base.length];
+    if (!topSecond || !heartSecond || !baseSecond) continue;
 
     out.push({
       id: `ke-${String(n).padStart(3, "0")}`,
       code: `KE · ${String(n).padStart(2, "0")}`,
-      name,
+      name: nombreUnico,
       inspirationRef: `Inspiración en la familia ${family.line} de ${family.brandName}`,
       brandId: family.brandId,
       brandName: family.brandName,
       category: family.category,
       gender: family.gender,
-      tagline: accent.tagline(name),
+      tagline: accent.tagline(nombreUnico),
       description: accent.description(top, heart, base),
-      christmasScene: accent.christmas(name),
+      christmasScene: accent.christmas(nombreUnico),
       pyramid: {
-        top: [top, accent.top[(accent.top.indexOf(top) + 1) % accent.top.length]],
-        heart: [heart, accent.heart[(accent.heart.indexOf(heart) + 1) % accent.heart.length]],
-        base: [base, accent.base[(accent.base.indexOf(base) + 1) % accent.base.length]],
+        top: [top, topSecond],
+        heart: [heart, heartSecond],
+        base: [base, baseSecond],
       },
       accords: buildAccords(accent, rnd),
       elixir: accent.elixir,

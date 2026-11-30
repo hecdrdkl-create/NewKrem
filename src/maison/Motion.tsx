@@ -122,8 +122,8 @@ export function KineticHeading({
       return;
     }
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
           setShown(true);
           io.disconnect();
         }
@@ -366,8 +366,8 @@ export function RollingNumber({
     // Cambios posteriores: enrole suave desde el valor actual, sin reiniciar.
     if (!started.current) {
       const io = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
+        (entries) => {
+          if (!entries[0]?.isIntersecting) return;
           io.disconnect();
           started.current = true;
           animateTo(value, duration);

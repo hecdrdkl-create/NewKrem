@@ -9,7 +9,7 @@
   overflow: hidden;
   background:
     radial-gradient(ellipse 70% 60% at 12% 8%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 55% at 92% 78%, color-mix(in srgb, var(--tone-rose, #e9d6ce) 45%, transparent), transparent 72%),
+    radial-gradient(ellipse 60% 55% at 92% 78%, color-mix(in srgb, var(--tone-rose, var(--rose)) 45%, transparent), transparent 72%),
     var(--paper);
 }
 .collections-section::before {
@@ -51,7 +51,7 @@
 .collection-lede {
   max-width: 510px;
   margin-top: 17px;
-  font-size: 15px;
+  font-size: var(--step-small);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -99,10 +99,10 @@
   transform: perspective(1100px)
     rotateY(var(--tilt, 0deg))
     rotateX(var(--tilt-y, 0deg))
-    translate3d(0, calc(var(--sequence, 0) * 13px), 0);
+    translate3d(0, calc(var(--sequence, 0) * 12px), 0);
   transform-style: preserve-3d;
   transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease), border-color 0.45s;
-  box-shadow: 0 22px 50px -32px rgba(32, 38, 30, 0.42);
+  box-shadow: 0 22px 50px -32px color-mix(in srgb, var(--shadow-body) 42%, transparent);
   will-change: transform;
 }
 .collection-ticket:not(.is-current) {
@@ -112,29 +112,29 @@
 .collection-ticket.is-current {
   opacity: 1;
   border-color: var(--gold);
-  box-shadow: 0 34px 70px -34px rgba(32, 38, 30, 0.48);
+  box-shadow: 0 34px 70px -34px color-mix(in srgb, var(--shadow-body) 48%, transparent);
   transform: perspective(1100px)
     rotateY(var(--tilt, 0deg))
     rotateX(var(--tilt-y, 0deg))
-    translate3d(0, calc(var(--sequence, 0) * 13px - 8px), 0);
+    translate3d(0, calc(var(--sequence, 0) * 12px - 8px), 0);
 }
 .collection-ticket:hover {
   border-color: var(--gold-dark);
-  box-shadow: 0 40px 80px -36px rgba(32, 38, 30, 0.55);
-  z-index: 4;
+  box-shadow: 0 40px 80px -36px color-mix(in srgb, var(--shadow-body) 55%, transparent);
+  z-index: var(--z-lift);
 }
 .collection-ticket::after {
   content: "";
   position: absolute;
-  z-index: 3;
+  z-index: var(--z-content);
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(130deg, rgba(255,255,255,0.26), transparent 42%, rgba(24,30,23,0.08));
+  background: linear-gradient(130deg, color-mix(in srgb, var(--white) 26%, transparent), transparent 42%, color-mix(in srgb, var(--ink-shade) 8%, transparent));
   mix-blend-mode: soft-light;
 }
 .ticket-image {
   position: absolute;
-  z-index: -2;
+  z-index: var(--z-bg-mid);
   inset: -8% -12% -8% 22%;
   background-size: cover;
   background-position: 66% 52%;
@@ -152,7 +152,7 @@
 }
 .ticket-wash {
   position: absolute;
-  z-index: -1;
+  z-index: var(--z-bg);
   inset: 0;
   background:
     linear-gradient(100deg, var(--tone) 0%, color-mix(in srgb, var(--tone) 94%, transparent) 30%, color-mix(in srgb, var(--tone) 68%, transparent) 66%, transparent 100%),
@@ -160,8 +160,8 @@
 }
 .ticket-frame {
   position: absolute;
-  z-index: 1;
-  inset: 13px;
+  z-index: var(--z-raised);
+  inset: 12px;
   border: 1px solid color-mix(in srgb, var(--tone-ink) 36%, transparent);
   pointer-events: none;
 }
@@ -169,8 +169,8 @@
 .ticket-frame::after {
   content: "";
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   border: 1px solid var(--gold-dark);
   transform: rotate(45deg);
 }
@@ -184,7 +184,7 @@
 }
 .ticket-content {
   position: relative;
-  z-index: 2;
+  z-index: var(--z-overlay);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -256,7 +256,7 @@
 }
 .ticket-stub {
   position: absolute;
-  z-index: 2;
+  z-index: var(--z-overlay);
   top: 0;
   right: 0;
   bottom: 0;
@@ -280,7 +280,7 @@
 }
 .ticket-orbit {
   position: absolute;
-  z-index: 1;
+  z-index: var(--z-raised);
   right: 54px;
   top: 50%;
   width: 160px;
@@ -348,7 +348,7 @@
   touch-action: none;
   outline: none;
   overflow: visible;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--black) 8%, transparent);
 }
 .collection-progress:focus-visible {
   outline: 2px solid var(--gold);
@@ -406,19 +406,19 @@
   background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 60%, var(--bronze) 100%);
   transform: rotate(45deg);
   transition: left 0.16s linear, transform 0.25s var(--ease), box-shadow 0.25s;
-  box-shadow: 0 2px 8px rgba(32, 38, 30, 0.35), 0 0 10px color-mix(in srgb, var(--gold) 75%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-body) 35%, transparent), 0 0 10px color-mix(in srgb, var(--gold) 75%, transparent);
   cursor: grab;
 }
 .collection-progress:hover .collection-progress-knob,
 .collection-progress:active .collection-progress-knob {
   transform: rotate(45deg) scale(1.22);
-  box-shadow: 0 4px 12px rgba(32, 38, 30, 0.45), 0 0 16px color-mix(in srgb, var(--gold) 90%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow-body) 45%, transparent), 0 0 16px color-mix(in srgb, var(--gold) 90%, transparent);
 }
 .knob-diamond-inner {
   position: absolute;
   inset: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: #fff8e4;
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
+  background: var(--knob-diamond);
   opacity: 0.85;
 }
 
@@ -477,7 +477,7 @@
   content: "";
   position: absolute;
   inset: 12px -8px -8px 12px;
-  z-index: -1;
+  z-index: var(--z-bg);
   border: 1px solid var(--line);
   opacity: 0;
   transform: translate3d(0, 8px, 0);
@@ -510,7 +510,7 @@
     font-size: clamp(38px, 9.3vw, 56px);
   }
   .collection-lede {
-    font-size: 13px;
+    font-size: var(--step-label);
     margin-top: 12px;
   }
   .collection-rail-wrap {
@@ -521,7 +521,7 @@
     min-height: 430px;
   }
   .ticket-content {
-    padding: 27px 25px;
+    padding: 28px 25px;
   }
   .ticket-title {
     margin-top: 40px;
@@ -545,8 +545,8 @@
     gap: 14px;
   }
   .collection-dots button {
-    width: 27px;
-    height: 27px;
+    width: 28px;
+    height: 28px;
   }
   .collection-progress-label {
     min-width: 48px;

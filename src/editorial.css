@@ -23,7 +23,7 @@
 }
 .campaign-picture {
   display: block;
-  z-index: 0;
+  z-index: var(--z-flat);
 }
 .campaign-image {
   object-fit: cover;
@@ -37,26 +37,26 @@
   transform: translate3d(0, var(--campaign-shift, 0px), 0) scale(1.12);
 }
 .campaign-veil {
-  z-index: 1;
+  z-index: var(--z-raised);
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(24, 31, 25, 0.84) 0%,
-    rgba(24, 31, 25, 0.54) 40%,
-    rgba(24, 31, 25, 0.06) 78%
+    color-mix(in srgb, var(--veil-campaign) 84%, transparent) 0%,
+    color-mix(in srgb, var(--veil-campaign) 54%, transparent) 40%,
+    color-mix(in srgb, var(--veil-campaign) 6%, transparent) 78%
   );
 }
 .campaign-filigree {
-  z-index: 2;
+  z-index: var(--z-overlay);
   pointer-events: none;
   inset: 9px;
-  border: 1px solid rgba(236, 224, 183, 0.46);
+  border: 1px solid color-mix(in srgb, var(--filigree) 46%, transparent);
 }
 .campaign-filigree i {
   position: absolute;
   width: 7px;
   height: 7px;
-  border: 1px solid rgba(236, 224, 183, 0.8);
+  border: 1px solid color-mix(in srgb, var(--filigree) 80%, transparent);
   transform: rotate(45deg);
 }
 .campaign-filigree i:first-child {
@@ -69,7 +69,7 @@
 }
 .campaign-content {
   position: absolute;
-  z-index: 3;
+  z-index: var(--z-content);
   inset: 0;
   display: flex;
   align-items: flex-end;
@@ -77,22 +77,22 @@
 }
 .campaign-credit {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-lift);
   right: 17px;
   bottom: 12px;
   font-size: 7px;
   letter-spacing: 0.18em;
-  color: #f3ecd8;
-  text-shadow: 0 1px 8px rgba(20, 25, 18, 0.9);
+  color: var(--on-image-credit);
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--shadow-credit) 90%, transparent);
 }
 .campaign-copy {
   max-width: 490px;
-  color: #f8f4e8;
-  text-shadow: 0 1px 12px rgba(24, 30, 23, 0.72);
+  color: var(--on-image);
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--ink-shade) 72%, transparent);
   animation: quietRise 0.85s var(--ease) 0.12s both;
 }
 .campaign-copy > .tiny-label {
-  color: #e6d4a9;
+  color: var(--on-image-label);
   font-size: 8px;
 }
 .campaign-copy h3 {
@@ -101,27 +101,27 @@
   margin: 8px 0;
 }
 .campaign-copy p {
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.6;
-  color: #eee9dc;
+  color: var(--on-image-soft);
   max-width: 390px;
 }
 .ad-cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 13px;
+  margin-top: 12px;
   padding-bottom: 4px;
-  border-bottom: 1px solid rgba(236, 224, 183, 0.78);
+  border-bottom: 1px solid color-mix(in srgb, var(--filigree) 78%, transparent);
   font: 10px var(--label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #fbf7eb;
+  color: var(--on-image-cta);
   transition: gap 0.35s var(--ease), border-color 0.35s;
 }
 .ad-cta:hover {
   gap: 12px;
-  border-color: #fff;
+  border-color: var(--on-image-cta-hover);
 }
 
 /* ==========================================================================
@@ -144,9 +144,9 @@
 .top-campaign-side .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(38, 28, 17, 0.88) 0%,
-    rgba(38, 28, 17, 0.42) 48%,
-    rgba(38, 28, 17, 0.06) 85%
+    color-mix(in srgb, var(--veil-top-side) 88%, transparent) 0%,
+    color-mix(in srgb, var(--veil-top-side) 42%, transparent) 48%,
+    color-mix(in srgb, var(--veil-top-side) 6%, transparent) 85%
   );
 }
 .mid-campaign-interlude {
@@ -166,8 +166,8 @@
 .mid-campaign-portrait .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(28, 38, 30, 0.88) 0%,
-    rgba(28, 38, 30, 0.38) 50%,
+    color-mix(in srgb, var(--veil-mid-portrait) 88%, transparent) 0%,
+    color-mix(in srgb, var(--veil-mid-portrait) 38%, transparent) 50%,
     transparent 85%
   );
 }
@@ -210,9 +210,9 @@
 .ad-placement.is-compact .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(24, 30, 24, 0.92) 0%,
-    rgba(24, 30, 24, 0.56) 52%,
-    rgba(24, 30, 24, 0.08) 88%
+    color-mix(in srgb, var(--veil-compact) 92%, transparent) 0%,
+    color-mix(in srgb, var(--veil-compact) 56%, transparent) 52%,
+    color-mix(in srgb, var(--veil-compact) 8%, transparent) 88%
   );
 }
 .ad-placement.is-compact .campaign-filigree {
@@ -223,7 +223,7 @@
   margin: 5px 0 4px;
 }
 .ad-placement.is-compact .campaign-copy p {
-  font-size: 11px;
+  font-size: var(--step-micro);
   line-height: 1.45;
 }
 .ad-placement.is-compact .ad-cta {
@@ -241,9 +241,9 @@
 .catalog-mid-banner .campaign-veil {
   background: linear-gradient(
     90deg,
-    rgba(46, 33, 18, 0.88) 0%,
-    rgba(46, 33, 18, 0.62) 45%,
-    rgba(46, 33, 18, 0.14) 84%
+    color-mix(in srgb, var(--veil-catalog-mid) 88%, transparent) 0%,
+    color-mix(in srgb, var(--veil-catalog-mid) 62%, transparent) 45%,
+    color-mix(in srgb, var(--veil-catalog-mid) 14%, transparent) 84%
   );
 }
 .catalog-mid-copy {
@@ -265,7 +265,7 @@
 }
 .campaign-intro {
   max-width: 380px;
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.65;
   color: var(--muted);
 }
@@ -302,28 +302,28 @@
   font-size: 7px;
 }
 .campaign-story-footer .text-link {
-  font-size: 12px;
+  font-size: var(--step-caption);
   white-space: nowrap;
 }
 .story-dawn .campaign-frame {
   aspect-ratio: 2 / 3;
 }
 .story-amber .campaign-frame {
-  background: #e5d2ab;
+  background: var(--story-amber-frame);
 }
 .story-amber .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(50, 36, 20, 0.86) 0%,
-    rgba(50, 36, 20, 0.38) 43%,
-    rgba(50, 36, 20, 0.03) 78%
+    color-mix(in srgb, var(--veil-story-amber) 86%, transparent) 0%,
+    color-mix(in srgb, var(--veil-story-amber) 38%, transparent) 43%,
+    color-mix(in srgb, var(--veil-story-amber) 3%, transparent) 78%
   );
 }
 .story-dawn .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(38, 50, 39, 0.84) 0%,
-    rgba(38, 50, 39, 0.32) 48%,
+    color-mix(in srgb, var(--veil-story-dawn) 84%, transparent) 0%,
+    color-mix(in srgb, var(--veil-story-dawn) 32%, transparent) 48%,
     transparent 82%
   );
 }
@@ -336,9 +336,9 @@
 .catalog-campaign .campaign-veil {
   background: linear-gradient(
     90deg,
-    rgba(248, 246, 239, 0.94) 0%,
-    rgba(248, 246, 239, 0.78) 34%,
-    rgba(248, 246, 239, 0.05) 66%
+    color-mix(in srgb, var(--paper) 94%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 78%, transparent) 34%,
+    color-mix(in srgb, var(--paper) 5%, transparent) 66%
   );
 }
 .catalog-campaign .campaign-filigree {
@@ -367,11 +367,11 @@
   margin: 9px 0 7px;
 }
 .catalog-campaign-copy p {
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.65;
   color: var(--muted);
   max-width: 390px;
-  margin-bottom: 13px;
+  margin-bottom: 12px;
 }
 .catalog-campaign-copy .text-link {
   color: var(--ink);
@@ -396,19 +396,19 @@
 .dossier-hero-media .campaign-veil {
   background: linear-gradient(
     90deg,
-    rgba(27, 35, 28, 0.9) 0%,
-    rgba(27, 35, 28, 0.65) 34%,
-    rgba(27, 35, 28, 0.1) 72%
+    color-mix(in srgb, var(--veil-deep) 90%, transparent) 0%,
+    color-mix(in srgb, var(--veil-deep) 65%, transparent) 34%,
+    color-mix(in srgb, var(--veil-deep) 10%, transparent) 72%
   );
 }
 .dossier-hero-copy {
   align-self: center;
   max-width: 52%;
-  color: #f8f4e8;
+  color: var(--on-image);
   animation: quietRise 0.9s var(--ease) 0.08s both;
 }
 .dossier-hero-copy > .tiny-label {
-  color: #dec997;
+  color: var(--on-image-label-deep);
   font-size: 8px;
 }
 .dossier-hero-copy h2 {
@@ -418,7 +418,7 @@
 }
 .dossier-hero-copy p {
   font: italic 400 clamp(18px, 1.75vw, 25px) var(--serif);
-  color: #e9dcc0;
+  color: var(--on-image-soft-warm);
 }
 .dossier-summary {
   display: grid;
@@ -446,10 +446,10 @@
   align-items: flex-start;
   gap: 9px;
   margin-top: 14px;
-  padding: 10px 13px;
+  padding: 10px 12px;
   border-left: 2px solid var(--gold);
   background: var(--paper-deep);
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -522,18 +522,18 @@
 .dossier-inset .campaign-veil {
   background: linear-gradient(
     0deg,
-    rgba(27, 35, 28, 0.86) 0%,
-    rgba(27, 35, 28, 0.22) 48%,
+    color-mix(in srgb, var(--veil-deep) 86%, transparent) 0%,
+    color-mix(in srgb, var(--veil-deep) 22%, transparent) 48%,
     transparent 80%
   );
 }
 .dossier-inset-copy {
   align-self: flex-end;
-  color: #f8f4e8;
-  text-shadow: 0 1px 10px rgba(25, 30, 23, 0.8);
+  color: var(--on-image);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--shadow-inset) 80%, transparent);
 }
 .dossier-inset-copy > .tiny-label {
-  color: #e6d4a9;
+  color: var(--on-image-label);
   font-size: 7px;
 }
 .dossier-inset-copy p {
@@ -568,7 +568,7 @@
 }
 .dossier-tabs button {
   padding: 10px 6px;
-  font-size: 12px;
+  font-size: var(--step-caption);
   color: var(--muted);
   transition: color 0.35s;
 }
@@ -672,7 +672,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
+  z-index: var(--z-flat);
 }
 .pyramid-outline {
   fill: none;
@@ -704,7 +704,7 @@
 }
 .pyramid-tiers {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -732,7 +732,7 @@
   border-color: var(--gold);
   background: var(--sheet);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -18px rgba(48, 53, 46, 0.35);
+  box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 @keyframes tierRise {
   from {
@@ -785,7 +785,7 @@
 .note-medallion.is-selected {
   border-color: var(--gold-dark);
   background: var(--paper-deep);
-  box-shadow: 0 8px 18px -12px rgba(48, 53, 46, 0.45);
+  box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .note-photo-slot {
   position: relative;
@@ -798,8 +798,8 @@
   border: 1px solid color-mix(in srgb, var(--note-accent, var(--gold)) 52%, transparent);
   background: radial-gradient(
     circle at 35% 30%,
-    var(--note-tint, #f1ebd8),
-    color-mix(in srgb, var(--note-tint, #e4dcc4) 70%, var(--paper-deep))
+    var(--note-tint, var(--note-slot-tint)),
+    color-mix(in srgb, var(--note-tint, var(--note-slot-tint-deep)) 70%, var(--paper-deep))
   );
   margin-bottom: 7px;
 }
@@ -820,7 +820,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--note-ink, #3f4335);
+  color: var(--note-ink, var(--note-slot-ink));
 }
 .note-slot-ring {
   position: absolute;
@@ -861,49 +861,49 @@
 
 /* Paletas botánicas suaves por familia de ingrediente */
 .note-tone-citrus {
-  --note-tint: #f3ecc8;
-  --note-accent: #a68c32;
-  --note-ink: #4f461d;
+  --note-tint: var(--note-citrus-tint);
+  --note-accent: var(--note-citrus-accent);
+  --note-ink: var(--note-citrus-ink);
 }
 .note-tone-floral {
-  --note-tint: #f1dedc;
-  --note-accent: #9c6266;
-  --note-ink: #5a3438;
+  --note-tint: var(--note-floral-tint);
+  --note-accent: var(--note-floral-accent);
+  --note-ink: var(--note-floral-ink);
 }
 .note-tone-wood {
-  --note-tint: #e3dbcc;
-  --note-accent: #7a6345;
-  --note-ink: #463826;
+  --note-tint: var(--note-wood-tint);
+  --note-accent: var(--note-wood-accent);
+  --note-ink: var(--note-wood-ink);
 }
 .note-tone-amber {
-  --note-tint: #eed9b8;
-  --note-accent: #a26e28;
-  --note-ink: #583a14;
+  --note-tint: var(--note-amber-tint);
+  --note-accent: var(--note-amber-accent);
+  --note-ink: var(--note-amber-ink);
 }
 .note-tone-spice {
-  --note-tint: #edd6c9;
-  --note-accent: #954f34;
-  --note-ink: #542a1b;
+  --note-tint: var(--note-spice-tint);
+  --note-accent: var(--note-spice-accent);
+  --note-ink: var(--note-spice-ink);
 }
 .note-tone-gourmand {
-  --note-tint: #f2e5ce;
-  --note-accent: #987338;
-  --note-ink: #4e3b1c;
+  --note-tint: var(--note-gourmand-tint);
+  --note-accent: var(--note-gourmand-accent);
+  --note-ink: var(--note-gourmand-ink);
 }
 .note-tone-fruit {
-  --note-tint: #f2dfd0;
-  --note-accent: #a86442;
-  --note-ink: #5b331e;
+  --note-tint: var(--note-fruit-tint);
+  --note-accent: var(--note-fruit-accent);
+  --note-ink: var(--note-fruit-ink);
 }
 .note-tone-green {
-  --note-tint: #dde6d8;
-  --note-accent: #587250;
-  --note-ink: #2f412b;
+  --note-tint: var(--note-green-tint);
+  --note-accent: var(--note-green-accent);
+  --note-ink: var(--note-green-ink);
 }
 .note-tone-musk {
-  --note-tint: #eae7df;
-  --note-accent: #7d796a;
-  --note-ink: #3e3c34;
+  --note-tint: var(--note-musk-tint);
+  --note-accent: var(--note-musk-accent);
+  --note-ink: var(--note-musk-ink);
 }
 
 /* Visor sincronizado debajo de la pirámide */
@@ -937,7 +937,7 @@
   color: var(--ink);
 }
 .pyramid-spotlight p {
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.65;
   color: var(--muted);
 }
@@ -993,7 +993,7 @@
   margin: 8px 0;
 }
 .phase-explanation {
-  font-size: 13px;
+  font-size: var(--step-label);
   color: var(--muted);
   margin-bottom: 17px;
 }
@@ -1017,7 +1017,7 @@
 .note-glossary span {
   display: block;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: var(--step-caption);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -1040,7 +1040,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--step-caption);
 }
 .accord-line > span b {
   font-weight: 400;
@@ -1076,7 +1076,7 @@
   background: var(--paper-deep);
 }
 .craft-note p {
-  font-size: 13px;
+  font-size: var(--step-label);
   line-height: 1.65;
   color: var(--muted);
   margin-top: 8px;
@@ -1131,7 +1131,7 @@
   padding: 10px 12px;
   background: var(--paper-deep);
   border-left: 2px solid var(--gold);
-  font-size: 11px;
+  font-size: var(--step-micro);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -1150,7 +1150,7 @@
   font-size: 8px;
 }
 .dossier-commerce-head > span {
-  font-size: 12px;
+  font-size: var(--step-caption);
   color: var(--muted);
 }
 .dossier-sizes-two {
@@ -1264,30 +1264,30 @@
 [data-theme="dark"] .campaign-veil {
   background: linear-gradient(
     90deg,
-    rgba(17, 22, 17, 0.88) 0%,
-    rgba(17, 22, 17, 0.56) 40%,
-    rgba(17, 22, 17, 0.08) 78%
+    color-mix(in srgb, var(--veil-campaign-night) 88%, transparent) 0%,
+    color-mix(in srgb, var(--veil-campaign-night) 56%, transparent) 40%,
+    color-mix(in srgb, var(--veil-campaign-night) 8%, transparent) 78%
   );
 }
 [data-theme="dark"] .catalog-campaign .campaign-veil {
   background: linear-gradient(
     90deg,
-    rgba(24, 29, 24, 0.94) 0%,
-    rgba(24, 29, 24, 0.75) 36%,
-    rgba(24, 29, 24, 0.08) 68%
+    color-mix(in srgb, var(--veil-catalog-night) 94%, transparent) 0%,
+    color-mix(in srgb, var(--veil-catalog-night) 75%, transparent) 36%,
+    color-mix(in srgb, var(--veil-catalog-night) 8%, transparent) 68%
   );
 }
 [data-theme="dark"] .catalog-campaign-copy {
-  color: #f4f0e4;
+  color: var(--on-image-night);
 }
 [data-theme="dark"] .catalog-campaign-copy p {
-  color: #cbc9b9;
+  color: var(--on-image-soft-night);
 }
 [data-theme="dark"] .catalog-campaign-copy .text-link {
-  color: #f4f0e4;
+  color: var(--on-image-night);
 }
 [data-theme="dark"] .catalog-campaign .campaign-credit {
-  color: #d5c395;
+  color: var(--on-image-credit-night);
 }
 
 /* ==========================================================================
@@ -1376,9 +1376,9 @@
   .campaign-veil {
     background: linear-gradient(
       0deg,
-      rgba(27, 35, 28, 0.88) 0%,
-      rgba(27, 35, 28, 0.45) 48%,
-      rgba(27, 35, 28, 0.06) 84%
+      color-mix(in srgb, var(--veil-deep) 88%, transparent) 0%,
+      color-mix(in srgb, var(--veil-deep) 45%, transparent) 48%,
+      color-mix(in srgb, var(--veil-deep) 6%, transparent) 84%
     ) !important;
   }
   .campaign-content {
@@ -1389,7 +1389,7 @@
     max-width: 100%;
   }
   .campaign-copy p {
-    font-size: 12px;
+    font-size: var(--step-caption);
     max-width: 100%;
   }
   .campaign-credit {
@@ -1428,7 +1428,7 @@
     font-size: 6.5px;
   }
   .campaign-story-footer .text-link {
-    font-size: 11px;
+    font-size: var(--step-micro);
   }
   .catalog-campaign {
     margin-bottom: 22px;
@@ -1439,17 +1439,17 @@
   .catalog-campaign-copy {
     align-self: flex-end;
     max-width: 100%;
-    color: #f8f4e8;
+    color: var(--on-image);
   }
   .catalog-campaign-copy > .tiny-label {
-    color: #e6d4a9;
+    color: var(--on-image-label);
   }
   .catalog-campaign-copy p {
-    color: #eee9dc;
+    color: var(--on-image-soft);
   }
   .catalog-campaign-copy .text-link {
-    color: #f8f4e8;
-    border-color: #d8c697;
+    color: var(--on-image);
+    border-color: var(--on-image-line);
   }
   .maison-dialog.is-wide.product-dialog-expanded {
     width: calc(100vw - 22px);
@@ -1460,9 +1460,9 @@
   .dossier-hero-media .campaign-veil {
     background: linear-gradient(
       0deg,
-      rgba(27, 35, 28, 0.9) 0%,
-      rgba(27, 35, 28, 0.55) 42%,
-      rgba(27, 35, 28, 0.1) 80%
+      color-mix(in srgb, var(--veil-deep) 90%, transparent) 0%,
+      color-mix(in srgb, var(--veil-deep) 55%, transparent) 42%,
+      color-mix(in srgb, var(--veil-deep) 10%, transparent) 80%
     ) !important;
   }
   .dossier-hero .campaign-content {
@@ -1480,13 +1480,13 @@
     padding: 22px 18px;
   }
   .dossier-description {
-    font-size: 13px;
+    font-size: var(--step-label);
   }
   .dossier-facts {
     gap: 12px;
   }
   .dossier-facts dd {
-    font-size: 16px;
+    font-size: var(--step-body);
   }
   .dossier-body {
     padding: 20px 18px 26px;
@@ -1514,7 +1514,7 @@
   .dossier-tabs button {
     flex: 1 0 auto;
     min-width: 112px;
-    font-size: 11px;
+    font-size: var(--step-micro);
   }
   .dossier-tabs::after {
     display: none;
@@ -1575,7 +1575,7 @@
   }
   .product-brief > p {
     min-height: 32px;
-    font-size: 12px;
+    font-size: var(--step-caption);
     margin-bottom: 5px;
   }
   .product-mini-accords {
@@ -1690,7 +1690,7 @@
   border-top: 1px solid var(--line);
 }
 .search-results-head .text-link {
-  font-size: 11px;
+  font-size: var(--step-micro);
   white-space: nowrap;
 }
 .search-open-catalog {

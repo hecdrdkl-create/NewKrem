@@ -16,7 +16,8 @@ import {
 import { PERFUMES, type CategoryId, type Perfume } from "../data/catalog";
 import type { Maison } from "./store";
 import { KineticHeading, RollingNumber } from "./Motion";
-import { Eyebrow, Icon, two } from "./UI";
+import { Eyebrow, two } from "../components/ui/primitives";
+import { Icon } from "../components/ui/icons";
 
 const CABINETS: Array<{
   id: CategoryId;
@@ -162,12 +163,12 @@ export function Cabinet({ shop }: { shop: Maison }) {
       // Apaga los que salieron del rango
       for (let i = prev.start; i <= prev.end; i++) {
         if (i >= 0 && i < els.length && (i < start || i > end)) {
-          els[i].classList.remove("is-live");
+          els[i]?.classList.remove("is-live");
         }
       }
       // Enciende los que entraron
       for (let i = start; i <= end; i++) {
-        if (i >= 0 && i < els.length) els[i].classList.add("is-live");
+        if (i >= 0 && i < els.length) els[i]?.classList.add("is-live");
       }
       liveRangeRef.current = { start, end };
     };
@@ -179,7 +180,10 @@ export function Cabinet({ shop }: { shop: Maison }) {
       let hi = arr.length;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (arr[mid] < x) lo = mid + 1;
+        const midValue = arr[mid];
+        // `mid` siempre cae dentro de `arr` porque `hi` arranca en arr.length.
+        if (midValue === undefined) break;
+        if (midValue < x) lo = mid + 1;
         else hi = mid;
       }
       return lo;
@@ -231,9 +235,11 @@ export function Cabinet({ shop }: { shop: Maison }) {
 
       // Armario activo según el centro de la ventana visible
       const center = ws + viewport.clientWidth / 2;
+      const panelLefts = panelLeftsRef.current;
       let idx = 0;
-      for (let i = 0; i < panelLeftsRef.current.length; i++) {
-        if (panelLeftsRef.current[i] <= center) idx = i;
+      for (let i = 0; i < panelLefts.length; i++) {
+        const left = panelLefts[i];
+        if (left !== undefined && left <= center) idx = i;
       }
       setActivePanel(idx);
     };

@@ -11,7 +11,29 @@ import {
   type GenderId,
   type Perfume,
   type PresentationId,
+  type PresentationOption,
 } from "../data/catalog";
+
+/**
+ * Resuelve una presentación del catálogo con valor siempre definido.
+ * `fallbackId` reproduce el respaldo que ya usaba cada llamada: el Oráculo
+ * cae en 50 ml y el Oráculo de los Regalos en 100 ml. No se altera el precio
+ * ni el formato resultante.
+ */
+function presentationById(
+  id: PresentationId,
+  fallbackId: PresentationId,
+): PresentationOption {
+  const found =
+    PRESENTATIONS.find((p) => p.id === id) ??
+    PRESENTATIONS.find((p) => p.id === fallbackId);
+  if (found) return found;
+  const [first] = PRESENTATIONS;
+  if (!first) {
+    throw new Error("PRESENTATIONS no puede estar vacío");
+  }
+  return first;
+}
 
 /** Normaliza texto: minúsculas, sin tildes ni caracteres especiales */
 export function normalizeText(input: string): string {
@@ -24,6 +46,15 @@ export function normalizeText(input: string): string {
     .trim();
 }
 
+/**
+ * Primera nota de un estrato, en minúscula. Devuelve cadena vacía si el estrato
+ * viniera vacío, en vez de lanzar; los estratos del catálogo siempre tienen
+ * notas, así que el texto resultante no cambia.
+ */
+function firstNote(notes: string[]): string {
+  return (notes[0] ?? "").toLowerCase();
+}
+
 /** Distancia de edición Levenshtein ligera para tolerar errores de tipeo */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
@@ -33,19 +64,26 @@ export function levenshtein(a: string, b: string): number {
   const matrix: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [
     i,
   ]);
-  for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+  const head = matrix[0];
+  if (head) {
+    for (let j = 0; j <= b.length; j++) head[j] = j;
+  }
 
   for (let i = 1; i <= a.length; i++) {
+    const row = matrix[i];
+    const prev = matrix[i - 1];
+    // Siempre existen: la matriz se construye con a.length + 1 filas.
+    if (!row || !prev) continue;
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost,
+      row[j] = Math.min(
+        (prev[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (prev[j - 1] ?? 0) + cost,
       );
     }
   }
-  return matrix[a.length][b.length];
+  return matrix[a.length]?.[b.length] ?? 0;
 }
 
 /** Evalúa coincidencia difusa de un token contra un texto objetivo */
@@ -366,13 +404,16 @@ export function consultOracle(rawQuery: string): OracleAnalysis {
     }
 
     // Construir explicación editorial honesta y poética
-    const presObj =
-      PRESENTATIONS.find((pr) => pr.id === detectedBudget) || PRESENTATIONS[0];
+    const presObj = presentationById(detectedBudget, "50ml");
+    const topNote = firstNote(perfume.pyramid.top);
+    const heartNote = firstNote(perfume.pyramid.heart);
+    const baseNote = firstNote(perfume.pyramid.base);
+    const leadAccord = perfume.accords[0];
     let reason = "";
     if (matchedReasons.length > 0) {
-      reason = `Elegida por su ${matchedReasons.slice(0, 2).join(" y ")}: abre con ${perfume.pyramid.top[0].toLowerCase()} sobre un fondo de ${perfume.pyramid.base[0].toLowerCase()}. Ideal en formato ${presObj.label} (L${presObj.price}).`;
+      reason = `Elegida por su ${matchedReasons.slice(0, 2).join(" y ")}: abre con ${topNote} sobre un fondo de ${baseNote}. Ideal en formato ${presObj.label} (L${presObj.price}).`;
     } else {
-      reason = `Afinidad directa con tu búsqueda · Destaca por ${perfume.accords[0].name.toLowerCase()} y notas de ${perfume.pyramid.heart[0].toLowerCase()} (${presObj.label} · L${presObj.price}).`;
+      reason = `Afinidad directa con tu búsqueda · Destaca por ${(leadAccord?.name ?? "").toLowerCase()} y notas de ${heartNote} (${presObj.label} · L${presObj.price}).`;
     }
 
     return {
@@ -393,7 +434,7 @@ export function consultOracle(rawQuery: string): OracleAnalysis {
       : PERFUMES.slice(0, 3).map((perfume) => ({
           perfume,
           score: 1,
-          reason: `Una apuesta versátil de nuestro repertorio con ${perfume.pyramid.top[0].toLowerCase()} y ${perfume.pyramid.base[0].toLowerCase()}.`,
+          reason: `Una apuesta versátil de nuestro repertorio con ${firstNote(perfume.pyramid.top)} y ${firstNote(perfume.pyramid.base)}.`,
           suggestedPresentation: detectedBudget,
         }));
 
@@ -407,7 +448,11 @@ export function consultOracle(rawQuery: string): OracleAnalysis {
     summaryParts.push(`Sugerencia ${presInfo.label} (L${presInfo.price})`);
 
   return {
-    detectedGender,
+    // `detectedGender` es opcional en OracleAnalysis: con
+    // exactOptionalPropertyTypes no se le puede asignar `undefined` explícito,
+    // así que la clave se omite cuando no hubo detección. La lectura
+    // `analysis.detectedGender` sigue dando `undefined` en ambos casos.
+    ...(detectedGender ? { detectedGender } : {}),
     detectedBudget,
     detectedMoods,
     summaryLabel:
@@ -440,7 +485,7 @@ export function consultChristmasGiftOracle(
   story: GiftStory,
   budget: PresentationId,
 ): ChristmasSceneResult[] {
-  const pres = PRESENTATIONS.find((p) => p.id === budget) || PRESENTATIONS[1];
+  const pres = presentationById(budget, "100ml");
 
   const scored = PERFUMES.map((p) => {
     let score = 0;
@@ -507,12 +552,22 @@ export function consultChristmasGiftOracle(
     "El Clásico que Permanece en la Memoria",
   ];
 
-  return scored.map((item, idx) => ({
-    actNumber: actHeaders[idx],
-    sceneTitle: sceneSubtitles[idx],
-    perfume: item.perfume,
-    presentation: budget,
-    price: pres.price,
-    directorNote: item.perfume.christmasScene,
-  }));
+  // `scored` viene de `.slice(0, 3)` y ambas tablas tienen exactamente tres
+  // entradas, así que la guarda nunca descarta una escena: solo evita que el
+  // tipo dependa de ese supuesto.
+  return scored.flatMap((item, idx) => {
+    const actNumber = actHeaders[idx];
+    const sceneTitle = sceneSubtitles[idx];
+    if (!actNumber || !sceneTitle) return [];
+    return [
+      {
+        actNumber,
+        sceneTitle,
+        perfume: item.perfume,
+        presentation: budget,
+        price: pres.price,
+        directorNote: item.perfume.christmasScene,
+      },
+    ];
+  });
 }

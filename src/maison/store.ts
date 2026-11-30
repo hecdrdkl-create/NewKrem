@@ -8,6 +8,17 @@ import {
 } from "../data/catalog";
 import type { CartItem } from "../utils/orderSummary";
 
+/**
+ * Fragancia con la que arranca el expediente. `PERFUMES` es el catálogo
+ * expandido (500 entradas, las 24 firmadas primero) y nunca está vacío; la
+ * guarda existe solo para que el tipo no dependa de ese supuesto.
+ */
+const FIRST_PERFUME: Perfume = (() => {
+  const [first] = PERFUMES;
+  if (!first) throw new Error("PERFUMES no puede estar vacío");
+  return first;
+})();
+
 export type Panel =
   | "search"
   | "cart"
@@ -48,6 +59,48 @@ function initialSeason() {
   );
 }
 
+/* ── Enlaces profundos por parámetros de consulta (?seccion= & ?fragancia=) ──
+   Convivir con `?temporada=` es parte del contrato: toda escritura pasa por
+   `fijarParametros`, que parte de la URL viva y solo toca su propia clave, así
+   que ningún parámetro ajeno se pierde jamás. */
+
+/** Ids de sección que un enlace profundo puede nombrar (existen en el DOM). */
+export const SECCIONES = [
+  "inicio",
+  "colecciones",
+  "galeria",
+  "oraculo",
+  "vitrina",
+  "campanas",
+  "gabinete",
+  "contenido",
+] as const;
+export type SeccionId = (typeof SECCIONES)[number];
+
+function esSeccion(valor: string | null): valor is SeccionId {
+  return valor !== null && (SECCIONES as readonly string[]).includes(valor);
+}
+
+/** La fragancia nombrada por la URL, si existe en el catálogo; si no, nada. */
+function fraganciaInicial(): Perfume | null {
+  const id = new URLSearchParams(location.search).get("fragancia");
+  return (id && PERFUMES.find((p) => p.id === id)) || null;
+}
+
+/**
+ * Escribe o borra parámetros conservando todos los demás (`temporada`
+ * incluido) y sin añadir entradas al historial: un enlace profundo se
+ * comparte, no se navega.
+ */
+function fijarParametros(cambios: Record<string, string | null>) {
+  const url = new URL(location.href);
+  for (const [clave, valor] of Object.entries(cambios)) {
+    if (valor === null) url.searchParams.delete(clave);
+    else url.searchParams.set(clave, valor);
+  }
+  history.replaceState(null, "", url);
+}
+
 export function useMaison() {
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
@@ -57,8 +110,14 @@ export function useMaison() {
     }
   });
   const [christmas, setChristmas] = useState(initialSeason);
-  const [panel, setPanel] = useState<Panel>(null);
-  const [product, setProduct] = useState(PERFUMES[0]);
+  // Enlace profundo: llegar con `?fragancia=<id>` abre ese expediente en el
+  // primer render, de modo que el estado compartido se reproduce sin clics.
+  const [panel, setPanel] = useState<Panel>(() =>
+    fraganciaInicial() ? "product" : null,
+  );
+  const [product, setProduct] = useState<Perfume>(
+    () => fraganciaInicial() ?? FIRST_PERFUME,
+  );
   const [size, setSize] = useState<PresentationId>("50ml");
   const [favorites, setFavorites] = useState<string[]>(() => {
     const ids = read<unknown>("krem_favorites_v1", []);
@@ -95,12 +154,16 @@ export function useMaison() {
   });
   const [cartTab, setCartTab] = useState<"bag" | "favorites">("bag");
   const [toast, setToast] = useState<{ text: string; at: number } | null>(null);
+  // Los filtros llevan `| undefined` explícito: con exactOptionalPropertyTypes
+  // una propiedad opcional no admite que se le asigne `undefined`, y `browse()`
+  // sí lo hace cuando no se pasa ese filtro. El comportamiento no cambia: quien
+  // consume esto lee `catalogRequest.gender || ""`.
   const [catalogRequest, setCatalogRequest] = useState<{
-    gender?: GenderId;
-    brand?: string;
-    category?: CategoryId;
-    occasion?: string;
-    family?: string;
+    gender?: GenderId | undefined;
+    brand?: string | undefined;
+    category?: CategoryId | undefined;
+    occasion?: string | undefined;
+    family?: string | undefined;
     sequence: number;
   }>({ sequence: 0 });
   const [oracleQuery, setOracleQuery] = useState("");
@@ -133,6 +196,51 @@ export function useMaison() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
+  }, []);
+
+  // Llegada con `?seccion=<id>`: desplazamiento una vez montado el árbol. Si
+  // además venía `?fragancia=`, el expediente ya está abierto desde el estado
+  // inicial y su bloqueo de scroll cancelaría un desplazamiento suave, así que
+  // en ese caso (o con movimiento reducido) el salto es instantáneo.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const seccion = params.get("seccion");
+    if (!esSeccion(seccion)) return;
+    const conExpediente = params.get("fragancia") !== null;
+    requestAnimationFrame(() => {
+      document.getElementById(seccion)?.scrollIntoView({
+        behavior:
+          conExpediente ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        block: "start",
+      });
+      // El hash se alinea con replaceState: no dispara `hashchange`, así que el
+      // efecto de sincronización de abajo no vuelve a escribir por esto.
+      const url = new URL(location.href);
+      url.hash = seccion;
+      history.replaceState(null, "", url);
+    });
+  }, []);
+
+  // La URL refleja el expediente abierto: compartir el enlace en cualquier
+  // momento reproduce lo que hay en pantalla. Al cerrar, el parámetro se
+  // retira y la URL vuelve a su estado limpio.
+  useEffect(() => {
+    fijarParametros({ fragancia: panel === "product" ? product.id : null });
+  }, [panel, product]);
+
+  // La navegación nativa por anclas (cabecera, pie, salto de contenido) sigue
+  // funcionando con hash; aquí solo se refleja en `seccion` para que la URL
+  // completa sea siempre compartible.
+  useEffect(() => {
+    const alCambiarHash = () => {
+      const id = location.hash.replace(/^#/, "");
+      if (esSeccion(id)) fijarParametros({ seccion: id });
+    };
+    window.addEventListener("hashchange", alCambiarHash);
+    return () => window.removeEventListener("hashchange", alCambiarHash);
   }, []);
 
   const close = useCallback(() => setPanel(null), []);
@@ -200,7 +308,11 @@ export function useMaison() {
   const browse = (
     gender?: GenderId,
     brand?: string,
-    extra?: { category?: CategoryId; occasion?: string; family?: string },
+    extra?: {
+      category?: CategoryId | undefined;
+      occasion?: string | undefined;
+      family?: string | undefined;
+    },
   ) => {
     close();
     setCatalogRequest((prev) => ({
