@@ -127,6 +127,7 @@ const PAIRS = [
   { text: "--brass-bright", bg: "--night", label: "Latón luz sobre noche (labels)" },
   { text: "--amber-on-night", bg: "--night", label: "Ámbar sobre noche (enlaces)" },
   { text: "--selection-ink", bg: "--selection-bg", label: "Selección de texto" },
+  { text: "--night", bg: "--accent-bright", label: "Insignia de la bolsa: noche sobre latón luz" },
   // Sin uso como texto: se vigilan, no se exigen.
   { text: "--line-strong", bg: "--paper", label: "Filete fuerte sobre papel", decorative: true },
   { text: "--brass-bright", bg: "--velvet", label: "Latón luz sobre terciopelo", large: true, decorative: true },

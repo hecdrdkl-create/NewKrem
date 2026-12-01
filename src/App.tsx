@@ -5,6 +5,11 @@ import { Campanas } from "./components/sections/Campanas";
 import { Colecciones } from "./components/sections/Colecciones";
 import { Cuaderno } from "./components/sections/Cuaderno";
 import { Obertura } from "./components/sections/Obertura";
+import { Bolsa } from "./components/product/Bolsa";
+import { Busqueda } from "./components/product/Busqueda";
+import { Expediente } from "./components/product/Expediente";
+import { Oraculo } from "./components/product/Oraculo";
+import { Vitrina } from "./components/product/Vitrina";
 import { useMaison } from "./maison/store";
 
 /**
@@ -13,27 +18,14 @@ import { useMaison } from "./maison/store";
  * El tono alterna superficie plana, pozo hundido y banda nocturna: es el
  * ritmo editorial del Déco rehecho.
  *
- * R2 compone sobre el arte nuevo los actos I, II, III y VI; los actos IV, V y
- * VII conservan su cabecera y su nota como lugar reservado para R3 (Oráculo,
- * vitrina) y R4 (gabinete y movimiento), sin inventar interfaz a medio hacer.
+ * R3 monta el producto y la compra: el Oráculo (IV) y la vitrina de 500 (V)
+ * componen sus actos, y el expediente, la bolsa con su boleto y el buscador
+ * viven como diálogos nativos al final del árbol. El acto VII conserva su
+ * cabecera como lugar reservado para R4.
  */
 
-/** Cabeceras de los actos aún reservados: folio, ceja, titular y entradilla. */
+/** Cabecera del acto aún reservado: folio, ceja, titular, entradilla y nota. */
 const RESERVAS = {
-  oraculo: {
-    folio: "IV",
-    eyebrow: "Consejero de Autor",
-    title: "El Oráculo",
-    lead: "Describe un recuerdo; el oráculo devuelve una familia y una esencia.",
-    note: "El consejero trabaja sobre las notas del catálogo: ninguna recomendación inventa ingredientes que la maison no tenga fichados. Su mesa llega con R3.",
-  },
-  vitrina: {
-    folio: "V",
-    eyebrow: "Le Catalogue",
-    title: "La vitrina de la maison",
-    lead: "Quinientas esencias con nombre propio, filtradas por familia, ocasión y carácter.",
-    note: "Cada expediente despliega su pirámide en tres registros y sus dos presentaciones únicas: 50 ml y 100 ml. La vitrina completa llega con R3.",
-  },
   gabinete: {
     folio: "VII",
     eyebrow: "Le Cabinet",
@@ -90,23 +82,31 @@ export default function App() {
         <Act id="oraculo" titleId="oraculo-titulo" tone="sunken">
           <ActHeading
             id="oraculo-titulo"
-            folio={RESERVAS.oraculo.folio}
-            eyebrow={RESERVAS.oraculo.eyebrow}
-            title={RESERVAS.oraculo.title}
-            lead={RESERVAS.oraculo.lead}
+            folio="IV"
+            eyebrow="Consejero de Autor"
+            title="El Oráculo"
+            lead="Describe un recuerdo; el oráculo devuelve una familia y una esencia."
           />
-          <p className="act-note">{RESERVAS.oraculo.note}</p>
+          <p className="act-note">
+            El consejero trabaja sobre las notas del catálogo: ninguna
+            recomendación inventa ingredientes que la maison no tenga fichados.
+          </p>
+          <Oraculo shop={shop} />
         </Act>
 
         <Act id="vitrina" titleId="vitrina-titulo">
           <ActHeading
             id="vitrina-titulo"
-            folio={RESERVAS.vitrina.folio}
-            eyebrow={RESERVAS.vitrina.eyebrow}
-            title={RESERVAS.vitrina.title}
-            lead={RESERVAS.vitrina.lead}
+            folio="V"
+            eyebrow="Le Catalogue"
+            title="La vitrina de la maison"
+            lead="Quinientas esencias con nombre propio, filtradas por familia, ocasión y carácter."
           />
-          <p className="act-note">{RESERVAS.vitrina.note}</p>
+          <p className="act-note">
+            Cada expediente despliega su pirámide en tres registros y sus dos
+            presentaciones únicas: 50 ml y 100 ml.
+          </p>
+          <Vitrina shop={shop} />
         </Act>
 
         <Act id="campanas" titleId="campanas-titulo" tone="sunken">
@@ -136,6 +136,9 @@ export default function App() {
         </Act>
       </main>
       <MaisonFooter />
+      <Expediente shop={shop} />
+      <Bolsa shop={shop} />
+      <Busqueda shop={shop} />
       <div className="toast-region" role="status" aria-live="polite">
         {shop.toast ? <p className="toast">{shop.toast.text}</p> : null}
       </div>

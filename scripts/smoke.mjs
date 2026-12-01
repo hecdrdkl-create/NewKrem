@@ -370,11 +370,14 @@ check(
 console.log("\n— Expediente: dialog + pirámide olfativa —");
 check("Ningún dialog abierto al arrancar", count("dialog[open]") === 0, `hay ${count("dialog[open]")}`);
 
+// El expediente completo (apertura, estratos, medallones, presentaciones
+// oficiales, cierre con Escape) se comprueba más abajo, en el montaje con
+// `?fragancia=`, que es donde el dialog llega abierto desde la URL.
+
 // R3: con el dossier nuevo vuelven aquí las comprobaciones de apertura del
 // expediente (dialog[open], pestañas, pirámide de tres estratos, medallones de
 // nota, precios oficiales y cierre con Escape). En R1 el expediente aún no
 // existe y el contrato verificable es que ningún dialog quede abierto.
-
 console.log("\n— Oráculo y boleto —");
 const lectura = mod.consultOracle("algo dulce para la noche");
 check("El Oráculo devuelve resultados", lectura.results.length > 0, `${lectura.results.length} resultados`);
@@ -540,10 +543,106 @@ await act(async () => {
   await new Promise((r) => setTimeout(r, 120));
 });
 check(
-  "?fragancia= permanece en la URL (el expediente se comprueba en R3)",
+  "?fragancia= permanece en la URL con el expediente abierto",
   new window.URLSearchParams(window.location.search).get("fragancia") === idFragancia,
   window.location.search,
 );
+
+console.log("\n— Expediente abierto desde la URL (R3) —");
+check("El expediente abre solo al llegar con ?fragancia=", count("dialog[open]") === 1, `hay ${count("dialog[open]")}`);
+const exp = doc.querySelector("dialog[open]");
+check(
+  "El expediente nombra la fragancia pedida",
+  (exp?.textContent ?? "").includes(PERFUMES[3]?.name ?? "∅"),
+);
+check("La pirámide despliega tres estratos", count("dialog[open] .estrato") === 3, `hay ${count("dialog[open] .estrato")}`);
+check("Los estratos llevan medallones de nota", count("dialog[open] .medallon") >= 3, `hay ${count("dialog[open] .medallon")}`);
+check(
+  "El expediente ofrece exactamente las 2 presentaciones oficiales",
+  count("dialog[open] input[name='presentacion']") === 2,
+  `hay ${count("dialog[open] input[name='presentacion']")}`,
+);
+check(
+  "El expediente muestra L 250 y L 350, sin precios inventados",
+  (exp?.textContent ?? "").includes("L 250") && (exp?.textContent ?? "").includes("L 350"),
+);
+
+console.log("\n— Compra de punta a punta (R3) —");
+await act(async () => {
+  exp?.querySelector("form.compra")?.dispatchEvent(new window.Event("submit", { cancelable: true, bubbles: true }));
+});
+check(
+  "Añadir a la bolsa avisa con un brindis",
+  (doc.querySelector(".toast")?.textContent ?? "").includes("se añadió a tu bolsa"),
+  doc.querySelector(".toast")?.textContent ?? "",
+);
+check("La insignia de la cabecera cuenta 1 artículo", (doc.querySelector(".header-bolsa .badge")?.textContent ?? "") === "1");
+await act(async () => {
+  doc.querySelector(".header-bolsa")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check(
+  "La bolsa abre como dialog y releva al expediente",
+  count("dialog[open]") === 1 && (doc.querySelector("dialog[open]")?.className ?? "").includes("bolsa"),
+  doc.querySelector("dialog[open]")?.className ?? "",
+);
+check(
+  "La fila de la bolsa suma L 250",
+  (doc.querySelector("dialog[open] .fila-total")?.textContent ?? "") === "L 250",
+  doc.querySelector("dialog[open] .fila-total")?.textContent ?? "",
+);
+await act(async () => {
+  doc.querySelector("dialog[open] .fila-mas")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check(
+  "Sumar una unidad lleva el total a L 500",
+  (doc.querySelector("dialog[open] .bolsa-total")?.textContent ?? "").includes("L 500"),
+  doc.querySelector("dialog[open] .bolsa-total")?.textContent ?? "",
+);
+await act(async () => {
+  doc.querySelector("dialog[open] .pres-cambio-100")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check(
+  "Cambiar a 100 ml cobra L 350 por unidad (L 700)",
+  (doc.querySelector("dialog[open] .bolsa-total")?.textContent ?? "").includes("L 700"),
+  doc.querySelector("dialog[open] .bolsa-total")?.textContent ?? "",
+);
+await act(async () => {
+  doc.querySelector("dialog[open] .boleto-abrir")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+const boletoTexto = doc.querySelector("dialog[open] .boleto-pre")?.textContent ?? "";
+check("El boleto suma el total correcto", boletoTexto.includes("TOTAL DE FRAGANCIAS: L 700"), boletoTexto.split("\n").find((l) => l.includes("TOTAL")) ?? "");
+check("El boleto no menciona WhatsApp", !boletoTexto.includes("WhatsApp"));
+await act(async () => {
+  doc.querySelector("dialog[open] .boleto .btn")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+await act(async () => {
+  doc.querySelector("dialog[open] .fila-quitar")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check("Quitar la fila deja la bolsa vacía", doc.querySelector("dialog[open] .bolsa-vacia") !== null);
+await act(async () => {
+  doc.querySelector(".ficha-corazon")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check("El corazón de la vitrina guarda una favorita", count(".ficha-corazon[aria-pressed='true']") === 1, `hay ${count(".ficha-corazon[aria-pressed='true']")}`);
+await act(async () => {
+  doc.querySelector("dialog[open] .lengjeta-favoritas")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+check("La lengüeta de favoritas la lista", count("dialog[open] .fav-fila") === 1, `hay ${count("dialog[open] .fav-fila")}`);
+await act(async () => {
+  window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+});
+check("Escape cierra la bolsa", count("dialog[open]") === 0, `hay ${count("dialog[open]")}`);
+await act(async () => {
+  window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+});
+check(
+  "Ctrl + K abre el buscador",
+  (doc.querySelector("dialog[open]")?.className ?? "").includes("busca"),
+  doc.querySelector("dialog[open]")?.className ?? "",
+);
+await act(async () => {
+  window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+});
+check("Escape también cierra el buscador", count("dialog[open]") === 0, `hay ${count("dialog[open]")}`);
 console.log("nota: la apertura del expediente desde ?fragancia= vuelve al smoke en R3, con el dossier montado.");
 
 // ---------------------------------------------------------------------------

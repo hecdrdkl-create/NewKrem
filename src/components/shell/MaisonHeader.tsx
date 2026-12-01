@@ -38,6 +38,27 @@ export function MaisonHeader({ shop }: { shop: Maison }) {
           <button
             type="button"
             className="icon-button"
+            aria-label="Buscar en el catálogo (Ctrl + K)"
+            onClick={() => shop.setPanel(shop.panel === "search" ? null : "search")}
+          >
+            <Icon name="search" size={16} />
+          </button>
+          <button
+            type="button"
+            className="icon-button header-bolsa"
+            aria-label={`Abrir la bolsa: ${shop.count} ${shop.count === 1 ? "artículo" : "artículos"}`}
+            onClick={() => shop.openCart("bag")}
+          >
+            <Icon name="bag" size={16} />
+            {shop.count > 0 ? (
+              <span className="badge" aria-hidden="true">
+                {shop.count}
+              </span>
+            ) : null}
+          </button>
+          <button
+            type="button"
+            className="icon-button"
             aria-pressed={shop.christmas}
             onClick={shop.toggleSeason}
             aria-label={

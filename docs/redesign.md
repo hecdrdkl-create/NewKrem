@@ -257,3 +257,46 @@ contrast `--strict` 0 reales · tokens:check y tokens:audit 0 · images:check �
 **Riesgo anotado para R3/R4.** La plancha de papel (`art/paper-1024`, sin AVIF
 por diseño: es fondo de imagen) queda declarada pero sin componer; si R4 no la
 compone como textura de algún acto, se retira del pipeline en R4.
+
+## 11 · Bitácora R3 — producto y compra
+
+**Diálogos nativos, cero z-index.** Expediente, bolsa y buscador son
+`<dialog>` con `showModal()`: la capa superior del navegador pone el velo, el
+bloqueo de scroll y el foco, así que la escala de profundidad no se toca. El
+hook `useDialogo` solo alinea el atributo `open` con el panel y **no escucha
+el evento `close`**: también se dispara en el cierre programado, y reaccionar
+a él pisaba el panel que se abría en el mismo commit (la bolsa relevando al
+expediente). Lo capturó el smoke antes que ningún navegador.
+
+**Expediente.** Pirámide en tres estratos con medallones de nota, acuerdos con
+medidor y nivel, y compra con las dos únicas presentaciones leídas de
+`PRESENTATIONS` (50 ml · L 250 y 100 ml · L 350: ninguna interfaz escribe un
+precio). Llegar con `?fragancia=<id>` lo abre en el primer render; al cerrar,
+el parámetro se retira de la URL. El corazón guarda favoritas persistidas.
+
+**Vitrina.** Las 500 esencias en ventanas de 24 fichas (el DOM no paga el
+catálogo entero) con filtros reales: carácter, armario, ocasión, intensidad,
+marca y **familia olfativa derivada** —el acuerdo de mayor nivel de cada
+esencia, no un campo inventado. `browse()` (palcos, buscador, marcas) llega
+como petición numerada y la vitrina la adopta y vuelve a su primera ventana.
+
+**Oráculo.** El motor semántico en español compone el acto IV con razones
+legibles y presentación sugerida; en temporada de diciembre se suma el oráculo
+de regalos con sus tres escenas y su nota de dirección.
+
+**Bolsa y boleto.** Dialog lateral con lengüetas de bolsa y favoritas, stepper
+de unidades, cambio 50 ↔ 100 ml que fusiona filas si coincide, retirada por
+fila y total siempre calculado desde `PRESENTATIONS`. El boleto lo construye
+`buildSelectionSummary` (nombre, ciudad de `BOUTIQUE_CONFIG`, nota de regalo,
+modo diciembre) y se copia con portapapeles con caída honesta cuando el
+navegador lo niega. Sin WhatsApp en ninguna parte.
+
+**Puertas al cierre de R3.** typecheck 0 · build CSS 4,76 KB gzip y JS inicial
+91,2 KB gzip (tope 220) · smoke **84/84** (axe 0 violaciones AA; bloques nuevos
+«Expediente abierto desde la URL» y «Compra de punta a punta») · contrast
+`--strict` 0 reales con el par nuevo de la insignia (noche sobre latón luz) ·
+tokens:check y tokens:audit 0 · images:check ✓.
+
+**Riesgo anotado para R4.** El gabinete (acto VII) sigue reservado y los
+selectores de `.checks/` continúan muertos hasta que R4 monte movimiento y
+cierre el recorrido; la plancha de papel sigue sin componerse.
