@@ -4,7 +4,10 @@ import { Act, ActHeading } from "./components/ui/primitives";
 import { Campanas } from "./components/sections/Campanas";
 import { Colecciones } from "./components/sections/Colecciones";
 import { Cuaderno } from "./components/sections/Cuaderno";
+import { Gabinete } from "./components/sections/Gabinete";
 import { Obertura } from "./components/sections/Obertura";
+import { RielProgreso } from "./components/shell/RielProgreso";
+import { useMotionReduced, useReveals } from "./motion/motionPref";
 import { Bolsa } from "./components/product/Bolsa";
 import { Busqueda } from "./components/product/Busqueda";
 import { Expediente } from "./components/product/Expediente";
@@ -18,31 +21,24 @@ import { useMaison } from "./maison/store";
  * El tono alterna superficie plana, pozo hundido y banda nocturna: es el
  * ritmo editorial del Déco rehecho.
  *
- * R3 monta el producto y la compra: el Oráculo (IV) y la vitrina de 500 (V)
+ * R3 montó el producto y la compra: el Oráculo (IV) y la vitrina de 500 (V)
  * componen sus actos, y el expediente, la bolsa con su boleto y el buscador
- * viven como diálogos nativos al final del árbol. El acto VII conserva su
- * cabecera como lugar reservado para R4.
+ * viven como diálogos nativos al final del árbol. R4 compone el gabinete
+ * (VII), el riel de progreso y los revelados por scroll, todo tras el gate
+ * de `prefers-reduced-motion`.
  */
-
-/** Cabecera del acto aún reservado: folio, ceja, titular, entradilla y nota. */
-const RESERVAS = {
-  gabinete: {
-    folio: "VII",
-    eyebrow: "Le Cabinet",
-    title: "El gabinete",
-    lead: "Recorrido monumental por los armarios de la colección.",
-    note: "El gabinete cierra el acto público: quinientas esencias ordenadas por armario, con su marcador de progreso y su regreso a la obertura. Se monta en R4.",
-  },
-} as const;
 
 export default function App() {
   const shop = useMaison();
+  const movimientoReducido = useMotionReduced();
+  useReveals(movimientoReducido);
   return (
     <>
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
       <MaisonHeader shop={shop} />
+      <RielProgreso />
       <main id="contenido">
         {/* I · a sangre: la plancha votada en R0 con el único h1 de la página */}
         <Act id="inicio" titleId="inicio-titulo" bleed>
@@ -64,7 +60,7 @@ export default function App() {
           <Colecciones shop={shop} />
         </Act>
 
-        <Act id="galeria" titleId="galeria-titulo">
+        <Act id="galeria" titleId="galeria-titulo" textura>
           <ActHeading
             id="galeria-titulo"
             folio="III"
@@ -127,12 +123,17 @@ export default function App() {
         <Act id="gabinete" titleId="gabinete-titulo" tone="night">
           <ActHeading
             id="gabinete-titulo"
-            folio={RESERVAS.gabinete.folio}
-            eyebrow={RESERVAS.gabinete.eyebrow}
-            title={RESERVAS.gabinete.title}
-            lead={RESERVAS.gabinete.lead}
+            folio="VII"
+            eyebrow="Le Cabinet"
+            title="El gabinete"
+            lead="Recorrido monumental por los armarios de la colección."
           />
-          <p className="act-note">{RESERVAS.gabinete.note}</p>
+          <p className="act-note">
+            El gabinete cierra el acto público: quinientas esencias ordenadas
+            por armario, con su marcador de progreso y su regreso a la
+            obertura.
+          </p>
+          <Gabinete shop={shop} />
         </Act>
       </main>
       <MaisonFooter />

@@ -16,7 +16,7 @@ const LAMINAS: { key: PlateKey; titulo: string }[] = [
 function Lamina({ plate, titulo }: { plate: PlateKey; titulo: string }) {
   const meta = getImageMeta(`${plateFallback(plate)}`);
   return (
-    <figure>
+    <figure className="reveal">
       <picture>
         <source type="image/avif" srcSet={plateSrcSet(plate, "avif")} sizes="(min-width: 900px) 33vw, 100vw" />
         <img

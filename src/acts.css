@@ -241,3 +241,80 @@
     margin: 0;
   }
 }
+
+/* ── Acto VII · El gabinete (R4) ─────────────────────────────────────────
+   Banda nocturna: los botones y enlaces heredan pares ya verificados
+   (crema/noche, ámbar sobre noche, latón luz sobre noche). */
+.act--night .btn {
+  color: var(--cream);
+}
+
+.act--night .enlace {
+  color: var(--amber-on-night);
+}
+
+.armarios {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 5), 1fr));
+}
+
+.armario {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  align-content: start;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  background: var(--night-soft);
+}
+
+.armario-num {
+  font: 400 var(--step-micro)/1 var(--wordmark);
+  letter-spacing: 0.3em;
+  color: var(--brass-bright);
+}
+
+.armario-nombre {
+  font: 500 var(--step-title)/1.1 var(--serif);
+  color: var(--cream);
+}
+
+.armario-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--on-night-soft);
+}
+
+.gabinete-cierre {
+  color: var(--on-night-soft);
+  font: 400 var(--step-lead)/1.5 var(--serif);
+  font-style: italic;
+}
+
+.gabinete-cierre a {
+  color: var(--amber-on-night);
+}
+
+/* ── Textura de papel del cuaderno (R4, solo tema papel) ─────────────────
+   La plancha de papel se compone por fin como velo del acto III: un
+   degradado con alfa del propio surface hace de veladura para que la tinta
+   conserve el contraste medido sobre papel. En tema nocturno se retira: el
+   papel es artefacto del día. */
+.act--textura {
+  background-image: linear-gradient(
+      color-mix(in oklab, var(--surface) 88%, transparent),
+      color-mix(in oklab, var(--surface) 88%, transparent)
+    ),
+    url("/art/paper-1024.webp");
+  background-size:
+    auto,
+    32rem 32rem;
+}
+
+[data-theme="dark"] .act--textura {
+  background-image: none;
+}

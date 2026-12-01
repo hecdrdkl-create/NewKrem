@@ -1,0 +1,96 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — MOVIMIENTO (rediseño R4)
+
+   Regla de la casa: fuera de este archivo y de los gates de abajo no vive
+   ninguna animación. Todo lo coreografiado está DENTRO de
+   `@media (prefers-reduced-motion: no-preference)`; fuera queda solo el
+   estado final, de modo que sin movimiento (o sin JS) el sitio está
+   completo y visible. Lo vigila un check textual del smoke.
+
+   El revelado se apoya en la clase `js` del <html>: sin JS nada se oculta,
+   porque la regla de ocultar exige `.js .reveal`.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Estado final, siempre: visible y en su sitio. */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* ═══ Todo lo que se mueve, dentro del gate ═══
+   (La geometría del riel vive en shell.css; el gabinete y la textura de
+   papel, en acts.css. Aquí solo entra lo que se anima.) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-slow) var(--ease),
+      transform var(--dur-slow) var(--ease);
+  }
+
+  dialog[open] {
+    animation: ke-entra var(--dur-base) var(--ease);
+  }
+
+  dialog::backdrop {
+    animation: ke-velo var(--dur-base) var(--ease);
+  }
+
+  .toast {
+    animation: ke-brindis var(--dur-base) var(--ease);
+  }
+
+  .badge {
+    animation: ke-pop var(--dur-fast) var(--ease);
+  }
+
+  .riel-marca {
+    transition: top var(--dur-fast) linear;
+  }
+
+  .ficha,
+  .palco,
+  .armario {
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .ficha:hover,
+  .palco:hover,
+  .armario:hover {
+    transform: translateY(-2px);
+  }
+
+  @keyframes ke-entra {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  @keyframes ke-velo {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ke-brindis {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes ke-pop {
+    from {
+      transform: scale(0.6);
+    }
+  }
+}

@@ -34,7 +34,7 @@ export function Colecciones({ shop }: { shop: Maison }) {
           <button
             type="button"
             key={palco.id}
-            className="palco"
+            className="palco reveal"
             onClick={() => shop.browse(palco.id)}
             aria-label={`Ver el palco ${palco.nombre} en la vitrina: ${cuantas} esencias`}
           >

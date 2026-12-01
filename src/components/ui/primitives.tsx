@@ -42,7 +42,7 @@ export function ActHeading({
 }) {
   const Titular = level === 1 ? "h1" : "h2";
   return (
-    <header className="act-heading">
+    <header className="act-heading reveal">
       <p className="act-folio" aria-hidden="true">
         Acto {folio}
       </p>
@@ -68,15 +68,22 @@ export function Act({
   titleId,
   tone = "plain",
   bleed = false,
+  textura = false,
   children,
 }: {
   id: string;
   titleId: string;
   tone?: "plain" | "sunken" | "night";
   bleed?: boolean;
+  textura?: boolean;
   children: ReactNode;
 }) {
-  const clase = ["act", tone === "plain" ? "" : `act--${tone}`, bleed ? "act--bleed" : ""]
+  const clase = [
+    "act",
+    tone === "plain" ? "" : `act--${tone}`,
+    bleed ? "act--bleed" : "",
+    textura ? "act--textura" : "",
+  ]
     .filter(Boolean)
     .join(" ");
   return (

@@ -146,3 +146,66 @@
   border-top: 1px solid color-mix(in oklab, var(--cream) 22%, transparent);
   padding-top: var(--space-6);
 }
+
+/* ── Riel de progreso del recorrido (R4) ─────────────────────────────────
+   Guía vertical de latón con los siete folios y su marca de scroll. La
+   animación de la marca vive en motion.css, dentro del gate; aquí solo la
+   geometría. Se retira bajo 1100 px, donde estorbaría a la lectura. */
+.riel {
+  position: fixed;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-raised);
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.riel-linea {
+  position: relative;
+  width: 2px;
+  height: min(46vh, 22rem);
+  background: var(--border);
+}
+
+.riel-marca {
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--corner-pill);
+  background: var(--accent-bright);
+}
+
+.riel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+  height: min(46vh, 22rem);
+  align-content: space-between;
+}
+
+.riel a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 30px;
+  color: var(--text-tertiary);
+  font: 400 var(--step-micro)/1 var(--wordmark);
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
+.riel a:hover {
+  color: var(--accent-deep);
+}
+
+@media (max-width: 1100px) {
+  .riel {
+    display: none;
+  }
+}

@@ -14,7 +14,7 @@ export function Campanas() {
   const vineta = getImageMeta(plateFallback("nocturne-square"));
   return (
     <>
-      <figure className="album-bleed">
+      <figure className="album-bleed reveal">
         <picture>
           <source type="image/avif" srcSet={plateSrcSet("nocturne-wide", "avif")} sizes="100vw" />
           <img
@@ -33,7 +33,7 @@ export function Campanas() {
         </figcaption>
       </figure>
       <div className="album-grid">
-        <figure>
+        <figure className="reveal">
           <picture>
             <source
               type="image/avif"
@@ -62,7 +62,7 @@ export function Campanas() {
             esa devolución es toda la artillería visual que la campaña
             necesita.
           </p>
-          <figure>
+          <figure className="reveal">
             <picture>
               <source
                 type="image/avif"

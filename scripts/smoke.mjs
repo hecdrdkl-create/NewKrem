@@ -477,6 +477,60 @@ check(
   `${count("main img")} imágenes`,
 );
 
+console.log("\n— Movimiento y gabinete (R4) —");
+check("El <html> lleva la clase js que habilita los revelados", doc.documentElement.classList.contains("js"));
+check(
+  "Todos los revelados quedan visibles (observador inmediato del smoke)",
+  count(".reveal") > 0 && count(".reveal.is-visible") === count(".reveal"),
+  `${count(".reveal.is-visible")} de ${count(".reveal")}`,
+);
+const cssMotion = fs.readFileSync(path.join(root, "src", "motion.css"), "utf8");
+const gate = "@media (prefers-reduced-motion: no-preference)";
+// La cabecera del archivo cita el gate en prosa: la aparición real es la
+// última (un comentario no abre bloque justo después).
+const iGate = cssMotion.lastIndexOf(gate);
+let fueraDelGate = cssMotion;
+if (iGate !== -1) {
+  const apertura = cssMotion.indexOf("{", iGate);
+  let depth = 0;
+  fueraDelGate = cssMotion.slice(0, iGate);
+  for (let i = apertura; i < cssMotion.length; i += 1) {
+    const c = cssMotion[i];
+    if (c === "{") depth += 1;
+    else if (c === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        fueraDelGate += cssMotion.slice(i + 1);
+        break;
+      }
+    }
+  }
+}
+check(
+  "motion.css no anima nada fuera del gate no-preference",
+  iGate !== -1 && !/(transition|animation)\s*:/i.test(fueraDelGate) && !/@keyframes/i.test(fueraDelGate),
+);
+check("El gabinete compone cuatro armarios", count(".armario") === 4, `hay ${count(".armario")}`);
+const sumaArmarios = Array.from(doc.querySelectorAll(".armario-cuenta")).reduce(
+  (n, el) => n + Number(el.textContent ?? 0),
+  0,
+);
+check("Los cuatro armarios suman las 500 esencias", sumaArmarios === 500, `suman ${sumaArmarios}`);
+check(
+  "El gabinete cierra con regreso a la obertura",
+  doc.querySelector(".gabinete-cierre a[href='#inicio']") !== null,
+);
+check("El riel de progreso marca los siete actos", count(".riel a") === 7, `hay ${count(".riel a")}`);
+await act(async () => {
+  doc.querySelector(".armario .btn")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+});
+const selectArmario = doc.querySelectorAll(".filtros select")[1];
+check(
+  "Abrir un armario filtra la vitrina por su categoría",
+  selectArmario?.value === "disenador",
+  selectArmario?.value ?? "",
+);
+
 console.log("\n— Tema y temporada —");
 const btnTema = doc.querySelector('button[aria-label*="tema"]');
 await act(async () => {

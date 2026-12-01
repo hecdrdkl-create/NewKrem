@@ -300,3 +300,51 @@ tokens:check y tokens:audit 0 · images:check ✓.
 **Riesgo anotado para R4.** El gabinete (acto VII) sigue reservado y los
 selectores de `.checks/` continúan muertos hasta que R4 monte movimiento y
 cierre el recorrido; la plancha de papel sigue sin componerse.
+*(Resuelto en R4: gabinete compuesto, plancha de papel como velo del acto III;
+los selectores de `.checks/` pasan a R5.)*
+
+## 12 · Bitácora R4 — movimiento y gabinete
+
+**Gate de movimiento.** `src/motion.css` no anima nada fuera de
+`@media (prefers-reduced-motion: no-preference)`: fuera del gate queda solo el
+estado final (`.reveal { opacity: 1; transform: none }`), así que sin
+movimiento el sitio está completo. Un check textual del smoke recorre el
+archivo por llaves y falla si aparece `transition:`/`animation:`/`@keyframes`
+fuera del bloque. Los revelados por scroll se apoyan en la clase `js` del
+`<html>`: sin JS nada se oculta, porque ocultar exige `.js .reveal`; con el
+gate cerrado el hook marca todo visible sin observador.
+
+**Coreografía.** Revelado de cabeceras de acto, palcos, láminas, planchas del
+álbum y armarios con IntersectionObserver; entrada de diálogos y velo con
+`@keyframes` (capa superior nativa, sin z-index); brindis y insignia con su
+pop; marca del riel con transición de `top`; y un alzamiento de 2 px en
+ficha/palco/armario al pasar el puntero. Nada de esto existe con el gate
+cerrado.
+
+**Riel de progreso.** Guía vertical de latón (shell.css) con los siete folios
+como anclas etiquetadas y una marca que baja con el scroll medido por
+`requestAnimationFrame`; se retira bajo 1100 px. Es información, no adorno.
+
+**Acto VII · El gabinete.** Cuatro armarios sobre la banda nocturna: cada uno
+declara cuántas esencias guarda (la suma da las 500), ofrece tres firmadas de
+muestra que abren su expediente y un botón que abre el armario filtrado en la
+vitrina (`browse()` con categoría). El acto cierra con su regreso a la
+obertura. Los pares de la banda (crema/noche, ámbar sobre noche, latón luz
+sobre noche) ya estaban verificados; se añadieron las reglas de herencia de
+`.btn` y `.enlace` nocturnos.
+
+**La plancha de papel, compuesta.** `art/paper-1024` (sin AVIF por diseño)
+vive por fin como velo texturado del acto III: un degradado con alfa del
+propio `--surface` al 88 % conserva el contraste medido sobre papel, y en tema
+nocturno se retira (el papel es artefacto del día). Con esto el pipeline no
+declara nada sin componer.
+
+**Puertas al cierre de R4.** typecheck 0 · build CSS 5,33 KB gzip y JS inicial
+92,1 KB gzip (tope 220) · smoke **92/92** (axe 0 violaciones AA; bloque nuevo
+«Movimiento y gabinete») · contrast `--strict` 0 reales · tokens:check y
+tokens:audit 0 · images:check ✓.
+
+**Riesgos anotados para R5.** `gsap` y `lenis` siguen en `package.json` sin
+uso desde la demolición: se retiran en el cierre. Los selectores de
+`.checks/` (Playwright) continúan muertos y sin navegador disponible: R5 los
+reescribe contra el DOM nuevo aunque sigan sin poder ejecutarse aquí.

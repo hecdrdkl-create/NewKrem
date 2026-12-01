@@ -9,6 +9,7 @@
      4. shell.css           SIN capa       → cabecera, nav, pie, avisos
      5. acts.css            SIN capa       → actos con plancha (R2)
      6. product.css         SIN capa       → expediente, vitrina, bolsa (R3)
+     7. motion.css          SIN capa       → gate de movimiento (R4)
 
    El CSS sin capa gana a las capas: deliberado, para que los componentes
    puedan definir sus propias custom properties por encima de los tokens.
@@ -25,3 +26,4 @@
 @import "./shell.css";
 @import "./acts.css";
 @import "./product.css";
+@import "./motion.css";
