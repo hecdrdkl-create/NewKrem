@@ -1,5 +1,11 @@
+// KREM · ESSENTÍA — VERIFICACIÓN DE RECORRIDO Y COMPRA (rediseño R5)
+// Requiere Chromium de Playwright: `npx playwright install chromium` y luego
+// `npm run dev` en otra terminal. En entornos sin acceso a cdn.playwright.dev
+// no se puede instalar; el equivalente ejecutable aquí es `npm run smoke`.
+//
+// Selectores del DOM rehecho (R1–R4): shell (.site-header, .site-nav, .riel),
+// actos (#inicio…#gabinete), producto (dialog.expediente / .bolsa / .busca).
 import { chromium, expect } from '@playwright/test';
-import fs from 'node:fs';
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1520, height: 920 }, reducedMotion: 'reduce' });
@@ -8,109 +14,102 @@ const badResponses = [];
 const external = [];
 const report = [];
 page.setDefaultTimeout(10000);
-page.on('pageerror', e => errors.push(e.message));
-page.on('response', r => {
-  // Las rutas `/notes/*.webp` son ranuras opcionales donde el usuario colocará sus imágenes
-  if (r.status() >= 400 && !r.url().includes('/notes/')) badResponses.push(`${r.status()} ${r.url()}`);
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('response', (r) => {
+  if (r.status() >= 400) badResponses.push(`${r.status()} ${r.url()}`);
   if (/^https?:/.test(r.url()) && !r.url().startsWith('http://localhost:5173')) external.push(r.url());
 });
 const check = (n) => { console.log('OK:', n); report.push(n); };
-const dismiss = async () => { await page.keyboard.press('Escape'); await expect(page.locator('dialog[open]')).toHaveCount(0); };
 
 try {
-  await page.goto('http://localhost:5173/?temporada=off', { waitUntil: 'networkidle' });
+  await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+
+  // ── Shell y recorrido ──
+  await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('Krem · Essentía');
-  await expect(page.locator('body')).not.toContainText('WhatsApp');
-  await expect(page.locator('body')).not.toContainText('La ovación del público');
-  check('Portada limpia: sin WhatsApp ni ovación del público');
+  check('un único h1 con el wordmark');
+  await expect(page.locator('.site-nav a')).toHaveCount(7);
+  check('siete actos en la navegación');
+  const skip = page.locator('#root > a.skip-link');
+  await expect(skip).toHaveAttribute('href', '#contenido');
+  check('salto de contenido como primer hijo del contenedor');
+  const hero = page.locator('img.hero-img');
+  await expect(hero).toHaveAttribute('width', '2560');
+  await expect(hero).toHaveAttribute('height', '1429');
+  check('héroe con caja reservada (sin CLS)');
+  await expect(page.locator('.hero picture source')).toHaveCount(4);
+  check('héroe con AVIF y WebP en dos franjas');
 
-  // Publicidad distribuida: arriba, intermedio, flancos laterales, centro de vitrina y álbum inferior
-  await expect(page.locator('.top-campaign-ribbon .ad-placement')).toHaveCount(2);
-  await expect(page.locator('.mid-campaign-interlude .ad-placement')).toHaveCount(2);
-  await expect(page.locator('.side-campaign-rail.rail-left .ad-placement')).toHaveCount(2);
-  await expect(page.locator('.side-campaign-rail.rail-right .ad-placement')).toHaveCount(2);
-  await expect(page.locator('.catalog-mid-banner')).toHaveCount(1);
-  await expect(page.locator('.campaign-story')).toHaveCount(4);
-  await page.locator('.top-campaign-ribbon').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: '.checks/top-ads-desktop.png' });
-  await page.locator('#vitrina').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: '.checks/side-rails-desktop.png' });
-  check('Publicidad distribuida arriba, a los costados, intermedia, en vitrina y abajo');
+  // ── Sin movimiento, todo visible ──
+  const opacas = await page.locator('.reveal').evaluateAll((ns) =>
+    ns.filter((n) => getComputedStyle(n).opacity !== '1').length,
+  );
+  if (opacas !== 0) throw new Error(`${opacas} revelados ocultos con movimiento reducido`);
+  check('revelados visibles con prefers-reduced-motion: reduce');
 
-  // Abrir expediente y verificar Pirámide Olfativa Animada + sin duración/proyección/rastro/ritual/WhatsApp
-  await page.locator('.product-picture-button').first().click();
-  await expect(page.locator('.product-dialog')).toBeVisible();
-  const dialogText = await page.locator('.product-dialog').innerText();
-  expect(dialogText).not.toMatch(/WhatsApp|El ritual|Duración|Proyección|Rastro/);
-  await expect(page.locator('.dossier-tabs button')).toHaveCount(3);
-  await expect(page.locator('.pyramid-stage')).toBeVisible();
-  await expect(page.locator('.pyramid-tier')).toHaveCount(3);
-  await expect(page.locator('.note-medallion')).not.toHaveCount(0);
-  const firstSlotSrc = await page.locator('.note-medallion').first().getAttribute('data-note-src');
-  expect(firstSlotSrc).toMatch(/^\/notes\/.+\.webp$/);
-  await page.locator('.note-medallion').nth(2).click();
-  await expect(page.locator('.pyramid-spotlight h4')).not.toBeEmpty();
-  await expect(page.locator('.note-slot-path')).toContainText('public/notes/');
-  await page.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.scrollTop = 360; });
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: '.checks/pyramid-dossier.png' });
-  check('Pirámide olfativa animada con medallones listos para imágenes y visor de glosario');
+  // ── Expediente y compra ──
+  await page.locator('.ficha-nombre').first().click();
+  await expect(page.locator('dialog.expediente[open]')).toHaveCount(1);
+  await expect(page.locator('dialog.expediente .estrato')).toHaveCount(3);
+  await expect(page.locator("dialog.expediente input[name='presentacion']")).toHaveCount(2);
+  await expect(page.locator('dialog.expediente')).toContainText('L 250');
+  await expect(page.locator('dialog.expediente')).toContainText('L 350');
+  check('expediente: tres estratos, dos presentaciones, precios oficiales');
+  await page.locator('form.compra button[type="submit"]').click();
+  await expect(page.locator('.toast')).toContainText('se añadió a tu bolsa');
+  await expect(page.locator('.header-bolsa .badge')).toHaveText('1');
+  check('añadir avisa y la insignia cuenta');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  check('Escape cierra el expediente');
 
-  // Revisar pestañas Evolución y Acordes y carácter
-  await page.getByRole('tab', { name: 'La evolución' }).click();
-  await expect(page.locator('.phase-narrative')).not.toBeEmpty();
-  await page.getByRole('tab', { name: 'Acordes y carácter' }).click();
-  await expect(page.locator('.accord-line')).not.toHaveCount(0);
-  await expect(page.locator('.sillage-dial')).toHaveCount(0);
-  await expect(page.locator('.performance-disclaimer')).toContainText('pH');
-  check('Sin duración, proyección, rastro ni ritual; nota honesta de pH');
+  await page.locator('.header-bolsa').click();
+  await expect(page.locator('dialog.bolsa[open]')).toHaveCount(1);
+  await page.locator('.fila-mas').click();
+  await expect(page.locator('.bolsa-total')).toContainText('L 500');
+  await page.locator('.pres-cambio-100').click();
+  await expect(page.locator('.bolsa-total')).toContainText('L 700');
+  check('bolsa: stepper y cambio de presentación con total oficial');
+  await page.locator('.boleto-abrir').click();
+  await expect(page.locator('.boleto-pre')).toContainText('TOTAL DE FRAGANCIAS: L 700');
+  await expect(page.locator('.boleto-pre')).not.toContainText('WhatsApp');
+  check('boleto correcto y sin WhatsApp');
+  await page.keyboard.press('Escape');
 
-  // Presentaciones exclusivas 50 ml y 100 ml
-  const sizeButtons = await page.locator('.dossier-sizes button').allInnerTexts();
-  expect(sizeButtons.length).toBe(2);
-  expect(sizeButtons[0]).toContain('50 ml');
-  expect(sizeButtons[1]).toContain('100 ml');
-  await page.locator('.dossier-sizes button').filter({ hasText: '100 ml' }).click();
-  await page.locator('.detail-buy .button').click();
-  await expect(page.locator('.bag-total')).toContainText('L 350');
-  await page.getByRole('combobox', { name: /Cambiar presentación/ }).selectOption('50ml');
-  await expect(page.locator('.bag-total')).toContainText('L 250');
-  await page.getByRole('button', { name: 'Revisar mi selección' }).click();
-  await expect(page.locator('.bag-panel')).not.toContainText('WhatsApp');
-  await expect(page.locator('.message-preview pre')).toContainText('50 ml');
-  await dismiss();
-  check('Tamaños exclusivos 50 ml y 100 ml, y boleto de selección sin WhatsApp');
+  // ── Favoritas y buscador ──
+  await page.locator('.ficha-corazon').first().click();
+  await page.locator('.header-bolsa').click();
+  await page.locator('.lengjeta-favoritas').click();
+  await expect(page.locator('.fav-fila')).toHaveCount(1);
+  check('favoritas persisten en su lengüeta');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('dialog.busca[open]')).toHaveCount(1);
+  await page.locator('dialog.busca input').fill('ke-01');
+  await expect(page.locator('.busca-fila').first()).toBeVisible();
+  check('Ctrl+K abre el buscador y el motor difuso responde');
+  await page.keyboard.press('Escape');
 
-  // Accesibilidad automática
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
-  const axe = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa'] } })).violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({ tag: n.target, message: n.failureSummary })).slice(0, 8) })));
-  console.log('AXE', JSON.stringify(axe));
-  expect(axe).toEqual([]);
-  check('Accesibilidad automática WCAG AA sin incidencias');
+  // ── Tema y temporada ──
+  await page.locator('button[aria-label*="tema"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('button[aria-label*="tema"]').click();
+  await page.locator('button[aria-label*="temporada"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-season', 'navidad');
+  check('tema y temporada conmutan en <html>');
 
-  // Responsive 320px a 1920px sin desbordamiento horizontal
-  for (const width of [320, 375, 390, 600, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 850 });
-    await page.waitForTimeout(160);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.product-picture-button').first().click();
-  await expect(page.locator('.pyramid-stage')).toBeVisible();
-  await page.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.scrollTop = 440; });
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: '.checks/pyramid-mobile.png' });
-  await dismiss();
-  check('Responsive impecable de 320 a 1920 px y pirámide en móvil');
+  // ── Riel ──
+  await expect(page.locator('.riel a')).toHaveCount(7);
+  check('riel con los siete folios');
 
-  expect(badResponses).toEqual([]);
-  expect(external).toEqual([]);
-  expect(errors).toEqual([]);
-  console.log('RESULTADO:', report.length, 'bloques verificados; 0 errores.');
-  fs.writeFileSync('.checks/report.json', JSON.stringify({ checks: report, errors, axe, badResponses, external }, null, 2));
+  if (errors.length) throw new Error(`errores de página: ${errors.join(' | ')}`);
+  if (badResponses.length) throw new Error(`respuestas fallidas: ${badResponses.join(' | ')}`);
+  if (external.length) throw new Error(`peticiones externas: ${external.join(' | ')}`);
+  check('sin errores de página, sin 4xx y sin peticiones externas');
+  console.log(`\n${report.length} comprobaciones en verde.`);
+} catch (e) {
+  console.error('\nFALLO:', e.message);
+  process.exitCode = 1;
 } finally {
   await browser.close();
 }

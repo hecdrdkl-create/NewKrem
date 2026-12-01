@@ -118,6 +118,7 @@ const PAIRS = [
   { text: "--ink-soft", bg: "--paper", label: "Tinta secundaria sobre papel" },
   { text: "--ink-soft", bg: "--sheet", label: "Tinta secundaria sobre elevada" },
   { text: "--ink-faint", bg: "--paper", label: "Tinta terciaria (folios) sobre papel" },
+  { text: "--ink-faint", bg: "--sheet", label: "Terciaria (firmas, pies de fila) sobre elevada" },
   { text: "--brass", bg: "--paper", label: "Latón de estructura sobre papel (label pequeña)" },
   { text: "--brass", bg: "--sheet", label: "Latón de estructura sobre elevada" },
   { text: "--amber", bg: "--paper", label: "Ámbar profundo (enlaces) sobre papel" },

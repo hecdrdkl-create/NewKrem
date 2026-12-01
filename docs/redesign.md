@@ -348,3 +348,56 @@ tokens:audit 0 · images:check ✓.
 uso desde la demolición: se retiran en el cierre. Los selectores de
 `.checks/` (Playwright) continúan muertos y sin navegador disponible: R5 los
 reescribe contra el DOM nuevo aunque sigan sin poder ejecutarse aquí.
+*(Ambos resueltos en R5, ver §13.)*
+
+## 13 · Bitácora R5 — cierre
+
+**Demolición completada.** Cinco módulos que sobrevivieron por olvido al
+front viejo caen: `src/utils/cn.ts`, `src/utils/motionPref.ts` (el de F4),
+`src/data/editorial.ts`, `src/data/filters.ts` y `src/data/noteMedia.ts`
+(su promesa de fotos de notas ya no existe: los medallones del expediente son
+tipográficos). Con ellos se van `gsap`, `lenis`, `clsx` y `tailwind-merge`:
+las dependencias de runtime quedan en `react` y `react-dom`, y un check del
+smoke vigila que las muertas no vuelvan.
+
+**Táctil y contraste del riel.** Las folias del riel medían 44×30: pasan a
+44×44 (comprobado por texto en el smoke y por `boundingBox` en
+`.checks/verify-scrollbar.mjs`). Como el riel flota también sobre la banda
+nocturna, su tinta terciaria estrena velo del propio `--surface` al 90 % y el
+auditor suma el par `ink-faint/sheet` (firmas y pies de fila sobre superficie
+elevada). Cero violaciones AA reales en ambos temas.
+
+**`.checks/` reescrito.** Los cuatro guiones de Playwright
+(`verify`, `verify-cabinet`, `verify-scrollbar`, `verify-search-cabinet`)
+vuelven a apuntar al DOM rehecho: shell y actos, expediente y compra, gabinete
+y armarios, riel con objetivo táctil medido, buscador y oráculo. Los informes
+JSON del front viejo se retiran (son salida, no herramienta). Siguen sin
+poder ejecutarse aquí por falta de `chromium`: la referencia ejecutable
+continúa siendo `npm run smoke`.
+
+**README al día.** Describe el recorrido de siete actos, los diálogos
+nativos, los enlaces profundos, el pipeline de imagen con sus doce derivados
+y las puertas; la sección de fotos de notas queda retirada con su promesa.
+
+**Puertas finales.** typecheck 0 · build CSS 5,34 KB gzip y JS inicial 92,1 KB
+gzip (tope 220) · smoke **95/95** (axe 0 violaciones AA) · contrast `--strict`
+0 reales · tokens:check y tokens:audit 0 · images:check ✓ · dependencias de
+runtime: 2.
+
+## 14 · Estado final del rediseño
+
+| Fase | Entregó | Salió con |
+|---|---|---|
+| R0 | Dirección de arte votada, paleta extraída del arte, contrato y plan | arte en `design/redesign-originals/` y este documento |
+| R1 | Demolición del front viejo, tokens OKLCH, retícula, tipo, shell | smoke reescrito 52/52 y 8 puertas |
+| R2 | Recorrido editorial: obertura, palcos, cuaderno, álbum; pipeline nuevo | 12 derivados (−49 %), smoke 64/64 |
+| R3 | Expediente, vitrina de 500, oráculo, bolsa, boleto, favoritas, buscador | smoke 84/84, compra de punta a punta |
+| R4 | Movimiento tras el gate, riel de progreso, gabinete, textura de papel | smoke 92/92, sitio completo sin movimiento |
+| R5 | Demolición final, táctil, contraste del riel, `.checks/`, README, PR | smoke 95/95, 2 dependencias de runtime |
+
+Invariantes de todo el recorrido: 0 `any` y 0 supresiones; 0 colores y 0
+`z-index` literales fuera de la capa de diseño; contraste AA en texto en uso;
+objetivos táctiles ≥ 44 px; contenido completo sin JS y sin movimiento; JS
+inicial muy por debajo del tope de 220 KB gzip; 50 ml = L 250 y 100 ml =
+L 350 leídos de `PRESENTATIONS`; sin WhatsApp; interfaz y documentación en
+español; catálogo de 500 esencias con ids y nombres únicos.

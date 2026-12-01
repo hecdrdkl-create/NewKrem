@@ -161,6 +161,12 @@
   grid-template-columns: auto auto;
   gap: var(--space-3);
   align-items: center;
+  /* Velo del propio surface: el riel flota sobre actos de los dos tonos y
+     sobre la banda nocturna, así que su tinta terciaria necesita un fondo
+     garantizado (par ink-faint/surface verificado por contrast.mjs). */
+  padding: var(--space-3);
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  border-radius: var(--corner-pill);
 }
 
 .riel-linea {
@@ -193,7 +199,7 @@
   display: grid;
   place-items: center;
   width: 44px;
-  height: 30px;
+  height: 44px;
   color: var(--text-tertiary);
   font: 400 var(--step-micro)/1 var(--wordmark);
   letter-spacing: 0.18em;

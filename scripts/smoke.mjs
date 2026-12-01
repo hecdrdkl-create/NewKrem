@@ -757,6 +757,27 @@ check(
   String(ogImage),
 );
 
+console.log("\n— Cierre (R5) —");
+const deps =
+  JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).dependencies ?? {};
+check(
+  "Sin dependencias muertas de la demolición (gsap, lenis, clsx, tailwind-merge)",
+  !["gsap", "lenis", "clsx", "tailwind-merge"].some((d) => d in deps),
+  Object.keys(deps).join(", "),
+);
+const cssShell = fs.readFileSync(path.join(root, "src", "shell.css"), "utf8");
+check(
+  "Las folias del riel conservan el objetivo táctil de 44 px",
+  /\.riel a \{[^}]*height: 44px/s.test(cssShell),
+);
+check(
+  "Los módulos muertos de la demolición siguen retirados",
+  !fs.existsSync(path.join(root, "src", "utils", "cn.ts")) &&
+    !fs.existsSync(path.join(root, "src", "data", "noteMedia.ts")) &&
+    !fs.existsSync(path.join(root, "src", "data", "editorial.ts")) &&
+    !fs.existsSync(path.join(root, "src", "data", "filters.ts")),
+);
+
 // ---------------------------------------------------------------------------
 // 6. Resultado
 // ---------------------------------------------------------------------------
