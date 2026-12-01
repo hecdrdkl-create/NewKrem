@@ -8,7 +8,32 @@
       content="Krem · Essentía. Una maison de fragancias de inspiración en Honduras en presentaciones de 50 ml y 100 ml. Explora sus colecciones, pirámides olfativas animadas y campañas."
     />
     <title>Krem · Essentía | Perfumería Exclusiva</title>
-    <meta name="theme-color" content="#f7f5ed" />
+    <meta name="theme-color" content="#f8f6ef" />
+    <!-- Tarjeta social. La imagen es un recorte REAL de la plancha del atelier
+         (public/og/essentia-og.jpg, la genera scripts/build-og.mjs): nada de
+         ella está inventado. Las redes piden URL absoluta; el despliegue debe
+         fijar el dominio y, mientras tanto, la ruta queda relativa a la raíz. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Krem · Essentía" />
+    <meta property="og:title" content="Krem · Essentía | Perfumería Exclusiva" />
+    <meta
+      property="og:description"
+      content="Una maison de fragancias de inspiración en Honduras en presentaciones de 50 ml y 100 ml. Explora sus colecciones, pirámides olfativas animadas y campañas."
+    />
+    <meta property="og:locale" content="es_HN" />
+    <meta property="og:image" content="/og/essentia-og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tres frascos de cristal —rosa estriado, ámbar facetado y verde— sobre una bandeja dorada de orfebrería, ante colinas grabadas, golondrinas en vuelo, ramas de laurel y un arco art déco."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og/essentia-og.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Tres frascos de cristal —rosa estriado, ámbar facetado y verde— sobre una bandeja dorada de orfebrería, ante colinas grabadas, golondrinas en vuelo, ramas de laurel y un arco art déco."
+    />
     <link
       rel="preload"
       href="/fonts/cormorant-normal.woff2"
@@ -18,15 +43,37 @@
     />
     <link
       rel="preload"
-      href="/art/atelier.webp"
+      href="/fonts/jost-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Precargas del héroe con la plancha votada en R0: una sola por franja de
+         ancho, en AVIF (el formato que elige el navegador moderno); el resto
+         de formatos y anchos los sirve el <picture> de la obertura. -->
+    <link
+      rel="preload"
       as="image"
-      media="(min-width: 701px)"
+      type="image/avif"
+      href="/art/hero-mobile-720.avif"
+      media="(max-width: 700px)"
+      fetchpriority="high"
     />
     <link
       rel="preload"
-      href="/art/atelier-mobile.webp"
       as="image"
-      media="(max-width: 700px)"
+      type="image/avif"
+      href="/art/hero-1920.avif"
+      media="(min-width: 701px) and (max-width: 1599px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/art/hero-2560.avif"
+      media="(min-width: 1600px)"
+      fetchpriority="high"
     />
     <link
       rel="icon"

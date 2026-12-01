@@ -6,6 +6,7 @@ import {
   PRESENTATIONS,
   type Perfume,
   type PresentationId,
+  type PresentationOption,
 } from "../data/catalog";
 
 export interface CartItem {
@@ -14,8 +15,17 @@ export interface CartItem {
   quantity: number;
 }
 
-export function getPresentationInfo(id: PresentationId) {
-  return PRESENTATIONS.find((p) => p.id === id) || PRESENTATIONS[0];
+export function getPresentationInfo(id: PresentationId): PresentationOption {
+  const found = PRESENTATIONS.find((p) => p.id === id);
+  if (found) return found;
+  // `PRESENTATIONS` es la constante del catálogo con las dos presentaciones
+  // oficiales (50 ml · L 250 y 100 ml · L 350), así que el primer elemento
+  // siempre existe. La guarda es para que el tipo no dependa de ese supuesto.
+  const [fallback] = PRESENTATIONS;
+  if (!fallback) {
+    throw new Error("PRESENTATIONS no puede estar vacío");
+  }
+  return fallback;
 }
 
 /** Genera un resumen editorial de la selección para guardar, copiar o imprimir. */

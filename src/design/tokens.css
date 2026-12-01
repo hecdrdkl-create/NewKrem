@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — CAPA DE TOKENS CROMÁTICOS (rediseño R1)
+   Art Déco rehecho · papel medido, tinta de grabado, latón en rampa
+
+   Única fuente de valores cromáticos crudos del sistema: ningún otro archivo
+   declara un color literal (lo vigila `npm run tokens:audit`, con la excepción
+   documentada de las paradas #000 de mask-image, donde solo importa el alfa).
+
+   Espacio de color: OKLCH. Las anclas se midieron con sharp sobre el arte
+   votado en R0; cada comentario conserva el hex medido y su procedencia.
+   Este archivo se genera con scripts/build-tokens.mjs: no se edita a mano.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. PALETA BASE · TEMA PAPEL ─────────────────────────────────────── */
+:root {
+  --paper: oklch(95.60% 0.0237 88.23);                /* #f7f0df · marfil base: entre el papel de la textura (#fcf9ea) y el cielo del héroe (#f3ebd8) */
+  --sheet: oklch(97.65% 0.0179 89.36);                /* #fcf7ea · superficie elevada: cajones, tarjetas, expediente */
+  --paper-deep: oklch(91.78% 0.0365 87.80);           /* #eee3c9 · superficie hundida: actos alternos y pozos */
+  --ink: oklch(27.21% 0.0200 156.89);                 /* #1f2a23 · tinta honda medida en el follaje grabado del héroe */
+  --ink-soft: oklch(42.04% 0.0211 163.75);            /* #43514a · tinta secundaria: cuerpo largo sobre papel */
+  --ink-faint: oklch(50.90% 0.0242 151.77);           /* #5c6a5f · tinta terciaria: folios, notas, créditos */
+  --line: oklch(84.73% 0.0465 89.08);                 /* #d9ccab · filete de latón apagado: reglas y retícula visible */
+  --line-strong: oklch(73.59% 0.0591 88.11);          /* #b9a87f · filete fuerte: subrayados de acto y bordes de tabla */
+  --brass: oklch(50.48% 0.0818 80.12);                /* #7d5f28 · latón de estructura y de texto pequeño sobre papel */
+  --brass-bright: oklch(73.09% 0.1146 84.99);         /* #c9a24b · latón luz: acento sobre noche y titulares grandes */
+  --amber: oklch(39.10% 0.0920 50.51);                /* #6b340e · ámbar profundo medido en el licor del frasco */
+  --night: oklch(16.95% 0.0162 136.86);               /* #0c110a · noche medida en el fondo de la campaña */
+  --night-soft: oklch(21.49% 0.0190 151.32);          /* #131c15 · noche elevada: superficies sobre noche */
+  --velvet: oklch(15.10% 0.0156 139.79);              /* #080d07 · terciopelo medido en el pedestal de la campaña */
+  --cream: oklch(93.26% 0.0335 88.06);                /* #f2e8d0 · crema: texto sobre noche y terciopelo */
+  --selection-bg: oklch(73.09% 0.1146 84.99);         /* #c9a24b · fondo de selección de texto */
+  --selection-ink: oklch(16.95% 0.0162 136.86);       /* #0c110a · tinta de selección de texto */
+  --focus-ring: oklch(50.48% 0.0818 80.12);           /* #7d5f28 · anillo de foco visible sobre papel */
+  --on-night-soft: oklch(81.97% 0.0402 87.57);        /* #cfc3a7 · tinta secundaria sobre noche (invariante por tema) */
+  --amber-on-night: oklch(73.28% 0.1193 69.11);       /* #d99a4e · ámbar de enlace sobre noche (invariante por tema) */
+}
+
+/* ── 2. PALETA BASE · TEMA NOCTURNO ──────────────────────────────────── */
+[data-theme="dark"] {
+  --paper: oklch(16.95% 0.0162 136.86);               /* #0c110a */
+  --sheet: oklch(20.71% 0.0181 148.29);               /* #121a13 */
+  --paper-deep: oklch(15.73% 0.0123 139.28);          /* #0a0e09 */
+  --ink: oklch(93.26% 0.0335 88.06);                  /* #f2e8d0 */
+  --ink-soft: oklch(81.97% 0.0402 87.57);             /* #cfc3a7 */
+  --ink-faint: oklch(70.19% 0.0374 87.08);            /* #a99e85 */
+  --line: oklch(37.34% 0.0222 147.64);                /* #39443a */
+  --line-strong: oklch(50.62% 0.0401 130.92);         /* #5d6a52 */
+  --brass: oklch(73.09% 0.1146 84.99);                /* #c9a24b */
+  --brass-bright: oklch(82.83% 0.1019 87.35);         /* #e3c377 */
+  --amber: oklch(73.28% 0.1193 69.11);                /* #d99a4e */
+  --night: oklch(16.95% 0.0162 136.86);               /* #0c110a */
+  --night-soft: oklch(21.49% 0.0190 151.32);          /* #131c15 */
+  --velvet: oklch(15.10% 0.0156 139.79);              /* #080d07 */
+  --cream: oklch(93.26% 0.0335 88.06);                /* #f2e8d0 */
+  --selection-bg: oklch(73.09% 0.1146 84.99);         /* #c9a24b */
+  --selection-ink: oklch(16.95% 0.0162 136.86);       /* #0c110a */
+  --focus-ring: oklch(73.09% 0.1146 84.99);           /* #c9a24b */
+  --on-night-soft: oklch(81.97% 0.0402 87.57);        /* #cfc3a7 */
+  --amber-on-night: oklch(73.28% 0.1193 69.11);       /* #d99a4e */
+}
+
+/* ── 3. ROLES DE CONSUMO ───────────────────────────────────────────────
+   Alias ergonómicos: siguen al tema porque resuelven tokens que el tema
+   oscuro redefine. El CSS de componente consume roles, no bases. */
+:root {
+  --surface: var(--paper);                            /* superficie general del acto */
+  --surface-raised: var(--sheet);                     /* superficie elevada */
+  --surface-sunken: var(--paper-deep);                /* superficie hundida */
+  --text: var(--ink);                                 /* tinta primaria */
+  --text-secondary: var(--ink-soft);                  /* tinta secundaria */
+  --text-tertiary: var(--ink-faint);                  /* tinta terciaria */
+  --border: var(--line);                              /* filete suave */
+  --border-strong: var(--line-strong);                /* filete fuerte */
+  --accent: var(--brass);                             /* acento de estructura */
+  --accent-bright: var(--brass-bright);               /* acento luminoso */
+  --accent-deep: var(--amber);                        /* acento profundo */
+}

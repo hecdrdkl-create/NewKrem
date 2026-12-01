@@ -1,7 +1,29 @@
-@import "tailwindcss";
-@import "./styles.css";
-@import "./editorial.css";
-@import "./collections.css";
-@import "./scrollbar.css";
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — ENTRADA ÚNICA DE ESTILOS (rediseño R1)
+
+   Orden de carga y de precedencia:
+
+     1. design/tokens.css   capa ke.tokens → valores cromáticos crudos (OKLCH)
+     2. design/scales.css   capa ke.scales → tipografía, espacio, profundidad
+     3. base.css            SIN capa       → reset, base tipográfica, actos
+     4. shell.css           SIN capa       → cabecera, nav, pie, avisos
+     5. acts.css            SIN capa       → actos con plancha (R2)
+     6. product.css         SIN capa       → expediente, vitrina, bolsa (R3)
+     7. motion.css          SIN capa       → gate de movimiento (R4)
+
+   El CSS sin capa gana a las capas: deliberado, para que los componentes
+   puedan definir sus propias custom properties por encima de los tokens.
+
+   Regla del proyecto: ningún archivo fuera de src/design/tokens.css declara
+   un color literal, y ningún z-index literal fuera de scales.css. Lo vigilan
+   `npm run tokens:audit` y el presupuesto de profundidad heredado de F5.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@import "./design/tokens.css" layer(ke.tokens);
+@import "./design/scales.css" layer(ke.scales);
+
+@import "./base.css";
+@import "./shell.css";
+@import "./acts.css";
+@import "./product.css";
 @import "./motion.css";
-@import "./cabinet.css";

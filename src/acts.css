@@ -1,0 +1,320 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — ACTOS CON IMAGEN (rediseño R2)
+   Obertura, palcos de colección, cuaderno de escenas y álbum de campaña.
+
+   Nota de contraste: el héroe no cambia con el tema (la plancha es la misma),
+   así que su texto usa tokens INVARIANTES —velvet y mezclas de velvet— sobre
+   el cielo crema de la plancha. El par velvet/crema está verificado por
+   contrast.mjs en los dos ámbitos. El copy del álbum vive sobre una veladura
+   de noche al 78 %, que aproxima el par crema/noche ya verificado.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.act--bleed {
+  padding-block: 0;
+}
+
+/* ── Obertura ────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  min-height: clamp(440px, 82vh, 880px);
+  background: var(--surface-sunken);
+}
+
+.hero picture,
+.hero-img {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: var(--z-raised);
+  width: min(100% - var(--space-7), var(--measure-page));
+  margin-inline: auto;
+  padding-block: var(--space-10) var(--space-11);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: var(--measure-page);
+}
+
+.hero-copy .act-folio,
+.hero-copy .act-eyebrow {
+  color: color-mix(in oklab, var(--velvet) 72%, transparent);
+}
+
+.hero-copy .act-title,
+.hero-copy .act-lead {
+  color: var(--velvet);
+}
+
+.hero-copy .act-lead {
+  max-width: 34ch;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid color-mix(in oklab, var(--velvet) 45%, transparent);
+  color: var(--velvet);
+  font: 500 var(--step-caption)/1 var(--label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.hero-cta:hover {
+  border-color: var(--velvet);
+}
+
+/* ── Palcos de colección ─────────────────────────────────────────────── */
+.palcos {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 5), 1fr));
+}
+
+.palco {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-7) var(--space-6);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.palco:hover {
+  border-color: var(--border-strong);
+}
+
+.palco-num {
+  font: 400 var(--step-micro)/1 var(--wordmark);
+  letter-spacing: 0.34em;
+  color: var(--accent);
+}
+
+.palco-nombre {
+  font: 500 var(--step-title)/1.1 var(--serif);
+  color: var(--text);
+}
+
+.palco-nota {
+  color: var(--text-secondary);
+  max-width: 30ch;
+}
+
+.palco-irma {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent-deep);
+  font: 500 var(--step-caption)/1 var(--label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ── Cuaderno de escenas ─────────────────────────────────────────────── */
+.cuaderno-grid {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 6), 1fr));
+}
+
+.cuaderno-grid figure {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cuaderno-grid img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.cuaderno-grid figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font: 500 var(--step-caption)/1.4 var(--label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* ── Álbum de campaña ────────────────────────────────────────────────── */
+.album-bleed {
+  position: relative;
+  margin: 0;
+}
+
+.album-bleed img {
+  width: 100%;
+  height: clamp(380px, 62vh, 660px);
+  object-fit: cover;
+  object-position: center;
+}
+
+.album-copy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100% - var(--space-7), calc(var(--space-9) * 6));
+  margin: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  background: color-mix(in oklab, var(--night) 78%, transparent);
+  color: var(--cream);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.album-copy .act-eyebrow {
+  color: var(--brass-bright);
+}
+
+.album-title {
+  font: 500 var(--step-display-sm)/1.1 var(--serif);
+  color: var(--cream);
+}
+
+.album-text {
+  color: var(--on-night-soft);
+  max-width: 46ch;
+}
+
+.album-grid {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  margin-top: var(--space-8);
+}
+
+.album-grid figure {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.album-grid img {
+  width: 100%;
+  height: auto;
+}
+
+.album-grid figcaption {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font: 500 var(--step-caption)/1.4 var(--label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.album-prosa {
+  display: grid;
+  gap: var(--space-5);
+  color: var(--text-secondary);
+  max-width: var(--measure-prose);
+}
+
+@media (max-width: 900px) {
+  .album-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .album-copy {
+    position: static;
+    width: auto;
+    margin: 0;
+  }
+}
+
+/* ── Acto VII · El gabinete (R4) ─────────────────────────────────────────
+   Banda nocturna: los botones y enlaces heredan pares ya verificados
+   (crema/noche, ámbar sobre noche, latón luz sobre noche). */
+.act--night .btn {
+  color: var(--cream);
+}
+
+.act--night .enlace {
+  color: var(--amber-on-night);
+}
+
+.armarios {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 5), 1fr));
+}
+
+.armario {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  align-content: start;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  background: var(--night-soft);
+}
+
+.armario-num {
+  font: 400 var(--step-micro)/1 var(--wordmark);
+  letter-spacing: 0.3em;
+  color: var(--brass-bright);
+}
+
+.armario-nombre {
+  font: 500 var(--step-title)/1.1 var(--serif);
+  color: var(--cream);
+}
+
+.armario-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--on-night-soft);
+}
+
+.gabinete-cierre {
+  color: var(--on-night-soft);
+  font: 400 var(--step-lead)/1.5 var(--serif);
+  font-style: italic;
+}
+
+.gabinete-cierre a {
+  color: var(--amber-on-night);
+}
+
+/* ── Textura de papel del cuaderno (R4, solo tema papel) ─────────────────
+   La plancha de papel se compone por fin como velo del acto III: un
+   degradado con alfa del propio surface hace de veladura para que la tinta
+   conserve el contraste medido sobre papel. En tema nocturno se retira: el
+   papel es artefacto del día. */
+.act--textura {
+  background-image: linear-gradient(
+      color-mix(in oklab, var(--surface) 88%, transparent),
+      color-mix(in oklab, var(--surface) 88%, transparent)
+    ),
+    url("/art/paper-1024.webp");
+  background-size:
+    auto,
+    32rem 32rem;
+}
+
+[data-theme="dark"] .act--textura {
+  background-image: none;
+}

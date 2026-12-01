@@ -1,0 +1,89 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KREM · ESSENTÍA — CAPA DE ESCALAS (rediseño R1)
+   Tipografía, movimiento, espacio, contenedores, profundidad, radios y foco.
+
+   La retícula 4/8 se adopta desde el inicio: el UI nace nuevo, así que la
+   deuda de adopción que arrastraban F2 y F5 simplemente no existe aquí.
+   La profundidad conserva el principio de F5: un peldaño por capa real y
+   ningún empate que deje el orden de pintura en manos del DOM.
+
+   Este archivo se genera con scripts/build-tokens.mjs: no se edita a mano.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. TIPOGRAFÍA · familias ────────────────────────────────────────── */
+:root {
+  --serif: "Cormorant Garamond", "Times New Roman", serif;
+  --sans: "Jost", "Century Gothic", sans-serif;
+  --label: "Jost", "Century Gothic", sans-serif;
+  --wordmark: "Tenor Sans", "Cormorant Garamond", serif;
+}
+
+/* ── 2. TIPOGRAFÍA · escala fluida ───────────────────────────────────── */
+:root {
+  --step-micro: 0.6875rem;                    /* 11 px: folios y códigos; mínimo funcional de la casa */
+  --step-caption: 0.8125rem;                  /* 13 px: etiquetas en mayúsculas, cejas, pies */
+  --step-body: 1rem;                          /* 16 px: cuerpo de lectura */
+  --step-lead: 1.25rem;                       /* 20 px: entradillas y cuerpo de acto */
+  --step-title-sm: 1.5rem;                    /* 24 px: titulares de bloque */
+  --step-title: 2rem;                         /* 32 px: titulares de sección */
+  --step-display-sm: clamp(2.25rem, 4.5vw, 3.25rem); /* display menor */
+  --step-display: clamp(3rem, 7vw, 5rem);     /* display de acto */
+  --step-display-lg: clamp(3.75rem, 10vw, 7.5rem); /* portada y cierres de acto */
+}
+
+/* ── 3. MOVIMIENTO · curvas y duraciones ─────────────────────────────── */
+:root {
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --cinema: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 700ms;
+}
+
+/* ── 4. ESPACIO · retícula 4/8 adoptada ──────────────────────────────── */
+:root {
+  --space-1: 4px;         /* 4px */
+  --space-2: 8px;         /* 8px */
+  --space-3: 12px;        /* 12px */
+  --space-4: 16px;        /* 16px */
+  --space-5: 24px;        /* 24px */
+  --space-6: 32px;        /* 32px */
+  --space-7: 40px;        /* 40px */
+  --space-8: 48px;        /* 48px */
+  --space-9: 64px;        /* 64px */
+  --space-10: 80px;       /* 80px */
+  --space-11: 96px;       /* 96px */
+  --space-12: 128px;      /* 128px */
+}
+
+/* ── 5. CONTENEDORES ─────────────────────────────────────────────────── */
+:root {
+  --measure-page: 1440px;       /* ancho máximo de composición */
+  --measure-shell: 1180px;      /* ancho de cabecera, nav y pie */
+  --measure-prose: 68ch;        /* ancho de prosa */
+}
+
+/* ── 6. PROFUNDIDAD · dos bandas, sin empates ────────────────────────── */
+:root {
+  --z-bg: -1;             /* fondos inmediatos: veladuras y grabados de sección */
+  --z-flat: 0;            /* flujo normal */
+  --z-raised: 1;          /* contenido elevado un paso */
+  --z-overlay: 2;         /* superposiciones locales */
+  --z-header: 30;         /* cabecera adherida */
+  --z-drawer: 60;         /* cajones: bolsa, búsqueda, oráculo, menú */
+  --z-toast: 80;          /* aviso transitorio */
+  --z-veil: 900;          /* velo de transición entre actos (R4) */
+  --z-skip: 950;          /* salto de contenido: alcanzable también sobre el velo */
+}
+
+/* ── 7. RADIOS Y ANILLO DE FOCO ────────────────────────────────────────
+   El Déco rehecho trabaja en ángulo vivo: el radio por defecto es ninguno y
+   los dos restantes existen para pastillas y capelli. */
+:root {
+  --corner-none: 0;
+  --corner-hair: 2px;
+  --corner-pill: 999px;
+  --focus-ring-w: 2px;
+  --focus-ring-offset: 3px;
+  --focus-ring-color: var(--focus-ring);
+}
